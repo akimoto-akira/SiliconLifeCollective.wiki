@@ -4,370 +4,308 @@
 **Referenced Files in This Document**
 - [README.md](file://README.md)
 - [docs/en/getting-started.md](file://docs/en/getting-started.md)
-- [src/SiliconLife.Default/Program.cs](file://src/SiliconLife.Default/Program.cs)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
-- [src/SiliconLife.Default/Web/Router.cs](file://src/SiliconLife.Default/Web/Router.cs)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs](file://src/SiliconLife.Default/Web/Controllers/InitController.cs)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs](file://src/SiliconLife.Default/Web/Views/DashboardView.cs)
-- [src/SiliconLife.Common/Localization/EnUS.cs](file://src/SiliconLife.Common/Localization/EnUS.cs)
-- [src/SiliconLife.Default/Web/Controllers/BeingController.cs](file://src/SiliconLife.Default/Web/Controllers/BeingController.cs)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs)
+- [docs/en/troubleshooting.md](file://docs/en/troubleshooting.md)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [SiliconLife.App.csproj](file://src/SiliconLife.App/SiliconLife.App.csproj)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
+- [SiliconLife.Speedy.csproj](file://src/SiliconLife.Speedy/SiliconLife.Speedy.csproj)
+- [Program.cs (Default)](file://src/SiliconLife.Default/Program.cs)
+- [Program.cs (Fast)](file://src/SiliconLife.Fast/Program.cs)
+- [DefaultConfigData.cs (Default)](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
+- [DefaultConfigData.cs (Fast)](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs)
+- [AppConfigData.cs](file://src/SiliconLife.App/Data/AppConfigData.cs)
+- [SpeedyPackOptions.cs](file://src/SiliconLife.Speedy/SpeedyPackOptions.cs)
 </cite>
 
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+3. [System Requirements and Prerequisites](#system-requirements-and-prerequisites)
+4. [Installation and Build](#installation-and-build)
+5. [Deployment Modes](#deployment-modes)
+6. [Initial Configuration](#initial-configuration)
+7. [First Run and Basic Usage](#first-run-and-basic-usage)
+8. [Runtime Profiles and Choosing a Mode](#runtime-profiles-and-choosing-a-mode)
+9. [Verification and Testing](#verification-and-testing)
+10. [Troubleshooting Guide](#troubleshooting-guide)
+11. [Conclusion](#conclusion)
 
 ## Introduction
-This guide helps you install, configure, and run Silicon Life Collective quickly. It covers prerequisites, building the project, configuring AI backends, launching the application, and completing the first-time setup wizard. You will learn how to create your first silicon being, engage in basic chat interactions, and access the dashboard. It also includes troubleshooting common installation issues and verification steps to ensure a smooth setup.
+Silicon Life Collective is a .NET 9 multi-agent collaboration platform where AI agents called Silicon Beings self-evolve through Roslyn dynamic compilation. The platform offers multiple deployment modes optimized for different scenarios: Default (console, file-based storage), Fast (Windows Forms with in-memory SpeedyPack storage), and Speedy (high-performance storage engine). This guide helps you install, configure, and run the platform across these modes, with troubleshooting and verification steps.
+
+**Section sources**
+- [README.md:1-39](file://README.md#L1-L39)
 
 ## Project Structure
-The repository is organized into:
-- docs/: Multi-language documentation (English included)
-- src/: Source code for the core library and default implementation
-  - SiliconLife.Core: Core abstractions and runtime
-  - SiliconLife.Default: Default implementation, entry point, web UI, controllers, and configuration
-- Root README with quick links to documentation
+The repository is a multi-project solution organized by runtime profile and shared components:
+- Core abstractions and services: SiliconLife.Core
+- Shared utilities and common features: SiliconLife.Common
+- Application layer shared by Default and Fast: SiliconLife.App
+- Default implementation (console): SiliconLife.Default
+- Fast implementation (Windows Forms): SiliconLife.Fast
+- High-performance storage engine: SiliconLife.Speedy
+- SpeedyPack management tool: SiliconLife.Speedy.Manager
+- Additional tools: tools/HotReload
 
 ```mermaid
 graph TB
-A["Repository Root"] --> B["docs/ (Multi-language docs)"]
-A --> C["src/"]
-C --> C1["SiliconLife.Core/"]
-C --> C2["SiliconLife.Default/"]
-C2 --> C2A["Program.cs (Entry Point)"]
-C2 --> C2B["Config/DefaultConfigData.cs"]
-C2 --> C2C["Web/"]
-C2C --> C2C1["Router.cs"]
-C2C --> C2C2["Controllers/InitController.cs"]
-C2C --> C2C3["Controllers/DashboardController.cs"]
-C2C --> C2C4["Controllers/BeingController.cs"]
-C2C --> C2C5["Controllers/ChatController.cs"]
-C2C --> C2C6["Views/DashboardView.cs"]
+sln["SiliconLifeCollective.sln"]
+core["SiliconLife.Core"]
+common["SiliconLife.Common"]
+app["SiliconLife.App"]
+def["SiliconLife.Default"]
+fast["SiliconLife.Fast"]
+speedy["SiliconLife.Speedy"]
+mgr["SiliconLife.Speedy.Manager"]
+sln --> core
+sln --> common
+sln --> app
+sln --> def
+sln --> fast
+sln --> speedy
+sln --> mgr
+app --> core
+app --> common
+app --> speedy
+def --> app
+def --> core
+def --> common
+fast --> app
+fast --> core
+fast --> common
+fast --> speedy
+fast --> mgr
+speedy --> core
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Default/Program.cs:1-328](file://src/SiliconLife.Default/Program.cs#L1-L328)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:1-194](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L194)
-- [src/SiliconLife.Default/Web/Router.cs:1-330](file://src/SiliconLife.Default/Web/Router.cs#L1-L330)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:1-800](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L1-L800)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:1-93](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L1-L93)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs:1-115](file://src/SiliconLife.Default/Web/Views/DashboardView.cs#L1-L115)
-- [src/SiliconLife.Default/Web/Controllers/BeingController.cs:1-400](file://src/SiliconLife.Default/Web/Controllers/BeingController.cs#L1-L400)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:1-885](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L1-L885)
+- [SiliconLifeCollective.sln:1-162](file://SiliconLifeCollective.sln#L1-L162)
+- [SiliconLife.App.csproj:1-15](file://src/SiliconLife.App/SiliconLife.App.csproj#L1-L15)
+- [SiliconLife.Default.csproj:1-29](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L1-L29)
+- [SiliconLife.Fast.csproj:1-23](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L1-L23)
+- [SiliconLife.Speedy.csproj:1-24](file://src/SiliconLife.Speedy/SiliconLife.Speedy.csproj#L1-L24)
 
 **Section sources**
-- [README.md:1-35](file://README.md#L1-L35)
-- [docs/en/getting-started.md:162-179](file://docs/en/getting-started.md#L162-L179)
+- [SiliconLifeCollective.sln:1-162](file://SiliconLifeCollective.sln#L1-L162)
 
-## Core Components
-- Entry point and host initialization: The application starts in the default project and initializes core systems, logging, storage, chat, knowledge, ACL, and the web server.
-- Configuration: Default configuration data defines runtime settings, AI client selection, and web server options.
-- First-time setup wizard: A dedicated controller renders and processes the initial configuration form.
-- Web routing: A router registers controllers and redirects unauthenticated users to the setup wizard.
-- Dashboard: Provides stats and metrics for beings, tasks, CPU, and memory.
-- Being management: Lists beings, shows details, and allows editing souls and AI configs.
-- Chat: Streams responses via Server-Sent Events, manages conversations, and supports file uploads.
+## System Requirements and Prerequisites
+- .NET 9 SDK
+- Git (recommended)
+- Optional: Ollama for local AI inference
+- Optional: DashScope API key for cloud AI
+
+These prerequisites enable building and running the platform in any supported mode.
 
 **Section sources**
-- [src/SiliconLife.Default/Program.cs:37-157](file://src/SiliconLife.Default/Program.cs#L37-L157)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:22-194](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L22-L194)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:36-439](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L36-L439)
-- [src/SiliconLife.Default/Web/Router.cs:144-241](file://src/SiliconLife.Default/Web/Router.cs#L144-L241)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:32-91](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L32-L91)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs:18-114](file://src/SiliconLife.Default/Web/Views/DashboardView.cs#L18-L114)
-- [src/SiliconLife.Default/Web/Controllers/BeingController.cs:34-116](file://src/SiliconLife.Default/Web/Controllers/BeingController.cs#L34-L116)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:44-84](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L44-L84)
+- [docs/en/getting-started.md:29-35](file://docs/en/getting-started.md#L29-L35)
 
-## Architecture Overview
-The system boots the core host, initializes services, and starts the web server. Uninitialized users are redirected to the setup wizard. After setup, the dashboard becomes the default landing page.
+## Installation and Build
+Follow these steps to build the solution from source:
 
-```mermaid
-sequenceDiagram
-participant OS as "Operating System"
-participant App as "Program.Main()"
-participant Host as "CoreHost"
-participant Web as "WebHost"
-participant Router as "Router"
-participant Init as "InitController"
-participant Dash as "DashboardController"
-OS->>App : Start process
-App->>Host : Build and start CoreHost
-App->>Router : Register controllers
-App->>Web : Start WebHost on configured port
-Router->>Init : Route GET /init
-Init-->>Router : Render setup form
-Router->>Dash : Route GET /dashboard (after init)
-Dash-->>Router : Render dashboard HTML
-```
+1. Clone the repository
+   - Use git to clone the repository and enter the project directory.
 
-**Diagram sources**
-- [src/SiliconLife.Default/Program.cs:178-233](file://src/SiliconLife.Default/Program.cs#L178-L233)
-- [src/SiliconLife.Default/Web/Router.cs:144-241](file://src/SiliconLife.Default/Web/Router.cs#L144-L241)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:36-135](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L36-L135)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:49-56](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L49-L56)
+2. Build the solution
+   - Run dotnet build from the repository root to compile all projects.
 
-## Detailed Component Analysis
+3. Restore packages if needed
+   - If build fails due to missing dependencies, run dotnet restore followed by dotnet build.
 
-### Installation and Prerequisites
-- Prerequisites:
-  - .NET 9 SDK
-  - Git
-  - Optional: Ollama (local AI)
-  - Optional: DashScope API Key (cloud AI)
-- Quick steps:
-  - Clone the repository
-  - Build the project
-  - Run the default project to start the web server
-
-Verification:
-- Confirm the web server starts and listens on the configured port.
+Notes:
+- The solution targets net9.0 for most projects, ensuring compatibility with .NET 9.
+- The Fast mode targets net9.0-windows with Windows Forms enabled.
 
 **Section sources**
-- [docs/en/getting-started.md:7-27](file://docs/en/getting-started.md#L7-L27)
+- [docs/en/getting-started.md:38-49](file://docs/en/getting-started.md#L38-L49)
+- [docs/en/troubleshooting.md:11-22](file://docs/en/troubleshooting.md#L11-L22)
+- [SiliconLifeCollective.sln:1-162](file://SiliconLifeCollective.sln#L1-L162)
+- [SiliconLife.Default.csproj:16-26](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L16-L26)
+- [SiliconLife.Fast.csproj:11-19](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L11-L19)
 
-### Configuration and First-Time Setup Wizard
-- The setup wizard is exposed at /init and supports:
-  - Selecting language
-  - Setting user nickname
-  - Naming the first silicon being (curator)
-  - Choosing AI client type (e.g., Ollama or DashScope)
-  - Providing AI configuration fields dynamically
-  - Selecting a web skin
-  - Choosing the data directory
-- On submission, the wizard saves configuration and notifies initialization completion.
+## Deployment Modes
+The platform ships with two primary runtime modes, each suited to different use cases:
 
-```mermaid
-sequenceDiagram
-participant Browser as "Browser"
-participant Router as "Router"
-participant Init as "InitController"
-participant Config as "DefaultConfigData"
-participant Program as "Program"
-Browser->>Router : GET /init
-Router->>Init : Dispatch
-Init-->>Browser : Render setup form
-Browser->>Router : POST /init
-Router->>Init : HandlePost()
-Init->>Config : Save user inputs
-Init->>Router : NotifyInitialized(curatorName)
-Router->>Program : Invoke first-init callback
-Program->>Program : Create curator, write default soul
-Program-->>Browser : Redirect to /
-```
+- Default (SiliconLife.Default)
+  - Runtime: Console application
+  - Storage: File system JSON storage
+  - Platform: Windows, Linux, macOS
+  - Use case: Architecture feasibility, small data volumes, development and debugging
+  - Recommended for first-time users to verify the system quickly
 
-**Diagram sources**
-- [src/SiliconLife.Default/Web/Router.cs:144-173](file://src/SiliconLife.Default/Web/Router.cs#L144-L173)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:385-439](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L385-L439)
-- [src/SiliconLife.Default/Program.cs:190-207](file://src/SiliconLife.Default/Program.cs#L190-L207)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:176-192](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L176-L192)
+- Fast (SiliconLife.Fast)
+  - Runtime: Windows Forms application (system tray)
+  - Storage: SpeedyPack in-memory storage + asynchronous persistence (.spk)
+  - Platform: Windows only
+  - Use case: High concurrency, low latency, large data volumes, production environments
+  - Recommended for long-term operation and production deployments
+
+Additional components:
+- SiliconLife.Speedy: High-performance storage engine with configurable options
+- SiliconLife.Speedy.Manager: Management tool for SpeedyPack files
 
 **Section sources**
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:36-439](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L36-L439)
-- [src/SiliconLife.Default/Program.cs:190-207](file://src/SiliconLife.Default/Program.cs#L190-L207)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:176-192](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L176-L192)
+- [docs/en/getting-started.md:11-27](file://docs/en/getting-started.md#L11-L27)
+- [docs/en/getting-started.md:204-206](file://docs/en/getting-started.md#L204-L206)
+- [docs/en/getting-started.md:208-217](file://docs/en/getting-started.md#L208-L217)
+- [docs/en/getting-started.md:219-225](file://docs/en/getting-started.md#L219-L225)
+- [SiliconLife.Speedy.csproj:1-24](file://src/SiliconLife.Speedy/SiliconLife.Speedy.csproj#L1-L24)
 
-### Basic Application Launch and Initial Dashboard Access
-- Launch:
-  - Build and run the default project
-  - The web server starts and opens the browser automatically
-- Access:
-  - Default URL is http://localhost:8080
-  - After setup, the dashboard is the default landing page
-- Dashboard features:
-  - Stats cards (total beings, active beings, uptime, memory)
-  - Message frequency chart
+## Initial Configuration
+Configuration is handled per mode with distinct storage mechanisms:
 
-```mermaid
-flowchart TD
-Start(["Start Application"]) --> CheckInit["Check Initialized?"]
-CheckInit --> |No| RedirectInit["Redirect to /init"]
-CheckInit --> |Yes| ServeDash["Serve /dashboard"]
-ServeDash --> Stats["Fetch /api/dashboard/stats"]
-ServeDash --> Metrics["Fetch /api/dashboard/metrics"]
-Stats --> RenderDash["Render DashboardView"]
-Metrics --> RenderDash
-```
+- Default mode configuration
+  - Stored as JSON in the application directory
+  - Editable via config.json or through the Web UI
+  - Key areas: AI backend selection, language, ports, skins, and runtime tuning
 
-**Diagram sources**
-- [src/SiliconLife.Default/Web/Router.cs:216-241](file://src/SiliconLife.Default/Web/Router.cs#L216-L241)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:58-91](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L58-L91)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs:71-114](file://src/SiliconLife.Default/Web/Views/DashboardView.cs#L71-L114)
+- Fast mode configuration
+  - Stored using SpeedyPack registry for high-performance access
+  - Persisted in-memory with asynchronous persistence to .spk files
 
-**Section sources**
-- [docs/en/getting-started.md:60-75](file://docs/en/getting-started.md#L60-L75)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:32-91](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L32-L91)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs:18-114](file://src/SiliconLife.Default/Web/Views/DashboardView.cs#L18-L114)
+Common configuration keys and defaults:
+- DataDirectory: ./data
+- Language: ZhCN
+- TickTimeout: 10 minutes
+- MaxTimeoutCount: 3
+- WatchdogTimeout: 10 minutes
+- MinimumLogLevel: Trace
+- AIClientType: OllamaClient
+- AIConfig: endpoint, model, temperature, maxTokens
+- WebPort: 8080
+- WebSkin: empty (default skin)
+- UserNickname: User
 
-### Creating Your First Silicon Being
-- Steps:
-  - Go to the “Beings” section
-  - Create a new being
-  - Configure the soul file (Markdown) with personality and behavior
-  - Start the being
-- Example soul content is provided in the documentation.
-
-```mermaid
-flowchart TD
-A["Navigate to Beings"] --> B["Create New Being"]
-B --> C["Edit Soul (Markdown)"]
-C --> D["Save and Start Being"]
-D --> E["Verify in Dashboard"]
-```
+AI backends:
+- Local (Ollama): Set BaseUrl and Model in AIConfig
+- Cloud (DashScope): Set ApiKey, Model, Region in AIConfig
 
 **Section sources**
-- [docs/en/getting-started.md:83-109](file://docs/en/getting-started.md#L83-L109)
-- [src/SiliconLife.Default/Web/Controllers/BeingController.cs:61-116](file://src/SiliconLife.Default/Web/Controllers/BeingController.cs#L61-L116)
+- [docs/en/getting-started.md:51-81](file://docs/en/getting-started.md#L51-L81)
+- [AppConfigData.cs:23-82](file://src/SiliconLife.App/Data/AppConfigData.cs#L23-L82)
+- [DefaultConfigData.cs (Default):23-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L23-L117)
+- [DefaultConfigData.cs (Fast):25-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L25-L72)
 
-### Basic Chat Interactions
-- Access the chat interface at /chat
-- Features:
-  - Conversation list
-  - Real-time streaming responses via Server-Sent Events
-  - Stop thinking for a channel
-  - File upload (local path reference or multipart upload)
-- Typical workflow:
-  - Select a conversation or start a new one
-  - Type a message and send
-  - Observe streamed responses
-  - Optionally stop thinking mid-response
-  - Upload files to share context
+## First Run and Basic Usage
+After building, start the chosen mode:
 
-```mermaid
-sequenceDiagram
-participant User as "User"
-participant Chat as "ChatController"
-participant SSE as "SSE Handler"
-participant IM as "IM Provider"
-User->>Chat : GET /chat
-Chat-->>User : Render chat UI
-User->>Chat : POST /api/chat/send {channelId, content}
-Chat->>IM : HandleChatMessage(userId, channelId, content)
-IM-->>SSE : Stream events
-SSE-->>User : Streamed response chunks
-User->>Chat : POST /api/chat/stop {channelId}
-Chat-->>User : {success : true/false}
-User->>Chat : POST /api/chat/upload (JSON or multipart)
-Chat-->>User : {success, messageId, fileName}
-```
+- Default mode
+  - Navigate to src/SiliconLife.Default and run dotnet run
+  - The web server starts at http://localhost:8080
+  - The dashboard includes Silicon Being Management, Chat, Configuration, and System Monitoring
 
-**Diagram sources**
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:44-84](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L44-L84)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:345-371](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L345-L371)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:382-428](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L382-L428)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
+- Fast mode (Windows)
+  - Navigate to src/SiliconLife.Fast and run dotnet run
+  - The application starts in system tray with the web server at http://localhost:8080
+
+Create your first Silicon Being:
+- Go to Being Management in the Web UI
+- Create a new being and configure its soul file (soul.md) with personality and capabilities
+- Start the being
+
+Example soul.md structure is provided in the documentation.
 
 **Section sources**
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:87-186](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L87-L186)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:345-428](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L345-L428)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
+- [docs/en/getting-started.md:82-143](file://docs/en/getting-started.md#L82-L143)
+- [docs/en/getting-started.md:116-143](file://docs/en/getting-started.md#L116-L143)
 
-### Essential Configuration Options
-- AI backends:
-  - Ollama: Base URL and model
-  - DashScope: API key, region, model
-- Other settings:
-  - Data directory
-  - Web port
-  - Allow intranet access
-  - Web skin
-  - Language
-  - Runtime settings (tick timeout, watchdog, min log level)
+## Runtime Profiles and Choosing a Mode
+- Default (Console)
+  - Pros: Cross-platform, simple, file-based storage, ideal for development and architecture verification
+  - Cons: Lower performance, higher latency compared to Fast
+  - Best for: First-time users, debugging, small-scale testing
 
-These are editable in the setup wizard or via the configuration panel after setup.
+- Fast (Windows Forms)
+  - Pros: Optimized for Windows, in-memory SpeedyPack storage, production-ready
+  - Cons: Windows-only, higher memory footprint
+  - Best for: Production environments, high concurrency, large datasets
 
-**Section sources**
-- [docs/en/getting-started.md:29-67](file://docs/en/getting-started.md#L29-L67)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:70-104](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L70-L104)
-- [src/SiliconLife.Default/Web/Controllers/InitController.cs:413-427](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L413-L427)
-
-### Default Admin Credentials and Initial Access
-- There is no default admin account or credentials. The first silicon being created during setup acts as the initial curator.
-- Access the dashboard at http://localhost:8080 after the first-time setup completes.
+Recommendation:
+- Beginners: Start with Default to verify architecture feasibility
+- Production: Migrate to Fast for long-term operation
 
 **Section sources**
-- [docs/en/getting-started.md:60-75](file://docs/en/getting-started.md#L60-L75)
-- [src/SiliconLife.Default/Program.cs:190-207](file://src/SiliconLife.Default/Program.cs#L190-L207)
+- [docs/en/getting-started.md:11-27](file://docs/en/getting-started.md#L11-L27)
 
-### Quick Start Examples
-- Create your first silicon being:
-  - Go to Beings → Create New Being → Edit soul → Save and Start
-- Start a chat:
-  - Open /chat → Select or create a conversation → Send a message → Observe streamed response
-- Upload a file:
-  - Use the file upload feature to reference a local path or upload via multipart form
+## Verification and Testing
+Ensure successful installation and basic functionality:
 
-**Section sources**
-- [docs/en/getting-started.md:83-109](file://docs/en/getting-started.md#L83-L109)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
+1. Build verification
+   - Confirm dotnet build succeeds without dependency errors
 
-## Dependency Analysis
-The default program orchestrates core services and web hosting. The router dispatches requests to controllers. Controllers depend on service locator to access managers and providers.
+2. Web UI accessibility
+   - Open http://localhost:8080 in your browser
+   - Verify dashboard components are present
 
-```mermaid
-graph LR
-Program["Program.cs"] --> Host["CoreHost"]
-Program --> Web["WebHost"]
-Program --> Router["Router"]
-Router --> Init["InitController"]
-Router --> Dash["DashboardController"]
-Router --> Being["BeingController"]
-Router --> Chat["ChatController"]
-Dash --> VM["DashboardViewModel"]
-Dash --> View["DashboardView"]
-Being --> Manager["SiliconBeingManager"]
-Chat --> ChatSys["ChatSystem"]
-```
+3. AI backend connectivity
+   - For Ollama: confirm the service is running and models are available
+   - For DashScope: verify API key, model name, and region
 
-**Diagram sources**
-- [src/SiliconLife.Default/Program.cs:116-130](file://src/SiliconLife.Default/Program.cs#L116-L130)
-- [src/SiliconLife.Default/Web/Router.cs:31-142](file://src/SiliconLife.Default/Web/Router.cs#L31-L142)
-- [src/SiliconLife.Default/Web/Controllers/DashboardController.cs:24-30](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L24-L30)
-- [src/SiliconLife.Default/Web/Views/DashboardView.cs:16-24](file://src/SiliconLife.Default/Web/Views/DashboardView.cs#L16-L24)
-- [src/SiliconLife.Default/Web/Controllers/BeingController.cs:24-32](file://src/SiliconLife.Default/Web/Controllers/BeingController.cs#L24-L32)
-- [src/SiliconLife.Default/Web/Controllers/ChatController.cs:28-42](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L28-L42)
+4. Port availability
+   - Ensure port 8080 is free or adjust WebPort in configuration
+
+5. First Silicon Being
+   - Create and start a being via the Web UI
+   - Check logs for initialization success
+
+6. Logs and diagnostics
+   - Review logs in the logs/ directory for errors or warnings
 
 **Section sources**
-- [src/SiliconLife.Default/Program.cs:116-130](file://src/SiliconLife.Default/Program.cs#L116-L130)
-- [src/SiliconLife.Default/Web/Router.cs:31-142](file://src/SiliconLife.Default/Web/Router.cs#L31-L142)
-
-## Performance Considerations
-- Keep the default model and temperature reasonable for interactive chat.
-- Limit concurrent uploads and avoid extremely large files to reduce memory pressure.
-- Monitor dashboard metrics to track uptime and memory usage.
-
-[No sources needed since this section provides general guidance]
+- [docs/en/getting-started.md:102-108](file://docs/en/getting-started.md#L102-L108)
+- [docs/en/getting-started.md:144-184](file://docs/en/getting-started.md#L144-L184)
+- [docs/en/troubleshooting.md:489-511](file://docs/en/troubleshooting.md#L489-L511)
 
 ## Troubleshooting Guide
-- Ollama connection refused:
-  - Ensure Ollama is running locally and reachable at the configured endpoint.
-  - Pull the required model if missing.
-- Port already in use:
-  - Change the web port in configuration or terminate the process currently using the port.
-- AI configuration issues:
-  - Verify the selected AI client type and keys.
-  - Use the configuration panel to adjust settings.
+Common issues and resolutions:
+
+- Build failures
+  - Missing dependencies: Run dotnet restore then dotnet build
+  - .NET SDK not found: Install .NET 9 SDK and verify with dotnet --version
+
+- AI connection problems
+  - Ollama connection refused: Ensure Ollama is running and reachable
+  - Model not found: Pull the required model via Ollama
+  - DashScope 404 error: Verify API key, model name, region, and account access
+
+- Runtime issues
+  - Port already in use: Kill the process using port 8080 or change WebPort
+  - Being won't start: Check soul file validity and AI configuration
+  - Out of memory: Reduce concurrent beings or clean old data
+
+- Permission issues
+  - Permission denied: Grant required permissions via API or Web UI
+  - Permissions not expiring: Check system clock and expiresAt field
+
+- Storage issues (Fast)
+  - SpeedyPack corruption: Use SiliconLife.Speedy.Manager to check and repair
+  - Auto-compaction failure: Manually trigger compaction or adjust thresholds
+
+- Plugin issues
+  - Load failure: Ensure plugin implements IPlugin and references allowed namespaces
+  - Tools not registered: Confirm tool implements ITool and scanning is invoked
+
+- Web UI issues
+  - Cannot access Web UI: Verify server is running and firewall allows traffic
+  - SSE not working: Check browser support and disable proxy buffering
+  - UI layout broken: Clear cache, switch skins, or disable extensions
+
+- Debugging
+  - Enable verbose logging via configuration
+  - Tail logs for real-time insight
+  - Run with Debug configuration and attach a debugger
 
 **Section sources**
-- [docs/en/getting-started.md:111-151](file://docs/en/getting-started.md#L111-L151)
-- [src/SiliconLife.Common/Localization/EnUS.cs:65-72](file://src/SiliconLife.Common/Localization/EnUS.cs#L65-L72)
+- [docs/en/troubleshooting.md:9-37](file://docs/en/troubleshooting.md#L9-L37)
+- [docs/en/troubleshooting.md:40-89](file://docs/en/troubleshooting.md#L40-L89)
+- [docs/en/troubleshooting.md:92-157](file://docs/en/troubleshooting.md#L92-L157)
+- [docs/en/troubleshooting.md:161-198](file://docs/en/troubleshooting.md#L161-L198)
+- [docs/en/troubleshooting.md:201-237](file://docs/en/troubleshooting.md#L201-L237)
+- [docs/en/troubleshooting.md:240-293](file://docs/en/troubleshooting.md#L240-L293)
+- [docs/en/troubleshooting.md:296-352](file://docs/en/troubleshooting.md#L296-L352)
+- [docs/en/troubleshooting.md:484-532](file://docs/en/troubleshooting.md#L484-L532)
 
 ## Conclusion
-You now have the essentials to install Silicon Life Collective, configure AI backends, complete the first-time setup, and start interacting with silicon beings through the dashboard and chat. Refer to the extended documentation for advanced configuration and deeper system insights.
+You now have the essentials to install, configure, and run Silicon Life Collective across Default and Fast modes. Start with Default for quick verification, then migrate to Fast for production. Use the troubleshooting guide for common issues and verification steps to confirm proper installation and basic functionality.
 
 [No sources needed since this section summarizes without analyzing specific files]
-
-## Appendices
-- Additional resources and links are available in the repository’s documentation index.
-
-**Section sources**
-- [README.md:18-23](file://README.md#L18-L23)

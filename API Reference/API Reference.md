@@ -2,20 +2,60 @@
 
 <cite>
 **Referenced Files in This Document**
-- [ChatController.cs](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs)
-- [ProjectController.cs](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs)
-- [PermissionController.cs](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs)
-- [TaskController.cs](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs)
-- [ConfigController.cs](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs)
-- [DashboardController.cs](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs)
-- [InitController.cs](file://src/SiliconLife.Default/Web/Controllers/InitController.cs)
-- [SSEHandler.cs](file://src/SiliconLife.Default/Web/SSEHandler.cs)
-- [WebSecurity.cs](file://src/SiliconLife.Default/Web/WebSecurity.cs)
-- [Controller.cs](file://src/SiliconLife.Default/Web/Controller.cs)
-- [ChatViewModel.cs](file://src/SiliconLife.Default/Web/Models/ChatViewModel.cs)
-- [ViewModelBase.cs](file://src/SiliconLife.Default/Web/Models/ViewModelBase.cs)
-- [api-reference.md](file://docs/en/api-reference.md)
-- [security.md](file://docs/en/security.md)
+- [AboutController.cs](file://src/SiliconLife.App/Web/Controllers/AboutController.cs)
+- [BeingController.cs](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
+- [ChatController.cs](file://src/SiliconLife.App/Web/Controllers/ChatController.cs)
+- [KnowledgeController.cs](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs)
+- [LogController.cs](file://src/SiliconLife.App/Web/Controllers/LogController.cs)
+- [PermissionController.cs](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs)
+- [SystemController.cs](file://src/SiliconLife.App/Web/Controllers/SystemController.cs)
+- [InitController.cs](file://src/SiliconLife.App/Web/Controllers/InitController.cs)
+- [ConfigController.cs](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs)
+- [DashboardController.cs](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
+- [MemoryController.cs](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs)
+- [TaskController.cs](file://src/SiliconLife.App/Web/Controllers/TaskController.cs)
+- [ProjectController.cs](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs)
+- [WorkNoteController.cs](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs)
+- [ChatHistoryController.cs](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs)
+- [SSEHandler.cs](file://src/SiliconLife.App/Web/SSEHandler.cs)
+- [Controller.cs](file://src/SiliconLife.App/Web/Controller.cs)
+- [ChatMessage.cs](file://src/SiliconLife.App/Web/Models/ChatMessage.cs)
+- [ChatViewModel.cs](file://src/SiliconLife.App/Web/Models/ChatViewModel.cs)
+- [ChatHistoryViewModel.cs](file://src/SiliconLife.App/Web/Models/ChatHistoryViewModel.cs)
+- [LogViewModel.cs](file://src/SiliconLife.App/Web/Models/LogViewModel.cs)
+- [PermissionViewModel.cs](file://src/SiliconLife.App/Web/Models/PermissionViewModel.cs)
+- [ConfigViewModel.cs](file://src/SiliconLife.App/Web/Models/ConfigViewModel.cs)
+- [DashboardViewModel.cs](file://src/SiliconLife.App/Web/Models/DashboardViewModel.cs)
+- [MemoryViewModel.cs](file://src/SiliconLife.App/Web/Models/MemoryViewModel.cs)
+- [TaskViewModel.cs](file://src/SiliconLife.App/Web/Models/TaskViewModel.cs)
+- [ProjectViewModel.cs](file://src/SiliconLife.App/Web/Models/ProjectViewModel.cs)
+- [WorkNoteViewModel.cs](file://src/SiliconLife.App/Web/Models/WorkNoteViewModel.cs)
+- [AboutViewModel.cs](file://src/SiliconLife.App/Web/Models/AboutViewModel.cs)
+- [BeingViewModel.cs](file://src/SiliconLife.App/Web/Models/BeingViewModel.cs)
+- [BeingAIConfigViewModel.cs](file://src/SiliconLife.App/Web/Models/BeingAIConfigViewModel.cs)
+- [SoulEditorViewModel.cs](file://src/SiliconLife.App/Web/Models/SoulEditorViewModel.cs)
+- [ChatSystem.cs](file://src/SiliconLife.Core/Chat/ChatSystem.cs)
+- [SiliconBeingManager.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs)
+- [IIMProvider.cs](file://src/SiliconLife.Core/IM/IIMProvider.cs)
+- [StreamCancellationManager.cs](file://src/SiliconLife.Core/Chat/StreamCancellationManager.cs)
+- [IAIClientFactory.cs](file://src/SiliconLife.Common/AI/IAIClientFactory.cs)
+- [IAIClient.cs](file://src/SiliconLife.Common/AI/IAIClient.cs)
+- [IKnowledgeNetwork.cs](file://src/SiliconLife.Core/Knowledge/IKnowledgeNetwork.cs)
+- [LogManager.cs](file://src/SiliconLife.Core/Logging/LogManager.cs)
+- [ILogger.cs](file://src/SiliconLife.Core/Logging/ILogger.cs)
+- [GlobalACL.cs](file://src/SiliconLife.Core/Security/GlobalACL.cs)
+- [PermissionManager.cs](file://src/SiliconLife.Core/Security/PermissionManager.cs)
+- [IProjectManager.cs](file://src/SiliconLife.Core/Project/IProjectManager.cs)
+- [ProjectSpace.cs](file://src/SiliconLife.Core/Project/ProjectSpace.cs)
+- [TaskSystem.cs](file://src/SiliconLife.Core/SiliconBeing/TaskSystem.cs)
+- [WorkNoteSystem.cs](file://src/SiliconLife.Core/SiliconBeing/WorkNoteSystem.cs)
+- [IStorage.cs](file://src/SiliconLife.Core/Storage/IStorage.cs)
+- [ITimeStorage.cs](file://src/SiliconLife.Core/Storage/ITimeStorage.cs)
+- [IWorkNoteStorage.cs](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs)
+- [Config.cs](file://src/SiliconLife.Core/Config/Config.cs)
+- [AppConfigData.cs](file://src/SiliconLife.App/Data/AppConfigData.cs)
+- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
+- [Router.cs](file://src/SiliconLife.App/Web/Router.cs)
 </cite>
 
 ## Table of Contents
@@ -31,78 +71,160 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document provides a comprehensive API reference for Silicon Life Collective’s REST and Server-Sent Events (SSE) endpoints. It covers endpoint definitions, HTTP methods, URL patterns, request/response schemas, authentication, security model, rate limiting, error handling, and practical usage guidance. It also explains the relationship between endpoints and system functionality, parameter validation, response formatting, and integration patterns.
+This document provides a comprehensive API reference for Silicon Life Collective’s web server, covering REST endpoints and WebSocket streaming capabilities. It documents HTTP controllers for chat, knowledge, logging, permissions, configuration, dashboard, memory, tasks, projects, work notes, initialization, and system administration. It also outlines WebSocket streaming for real-time chat, streaming responses, and live updates. Authentication and authorization are described per endpoint, along with request/response schemas, parameters, and error handling.
 
 ## Project Structure
-The Web API is implemented via a set of controllers inheriting from a base controller, with SSE handled by a dedicated handler. Security is enforced through attributes and IP allow/deny lists. The controllers route requests to domain services and return JSON responses.
+The web server exposes controllers under the Web\Controllers namespace, each handling specific routes and rendering either HTML views or JSON responses. Controllers depend on core services such as ChatSystem, SiliconBeingManager, IProjectManager, and others retrieved via ServiceLocator.
 
 ```mermaid
 graph TB
 subgraph "Web Layer"
-CTRL_BASE["Controller (base)"]
-CHAT["ChatController"]
-PROJ["ProjectController"]
-PERM["PermissionController"]
-TASK["TaskController"]
-CONF["ConfigController"]
-DASH["DashboardController"]
-INIT["InitController"]
-SSE["SSEHandler"]
+Controllers["Controllers<br/>REST + SSE"]
+Models["Models<br/>ViewModels + DTOs"]
+Views["Views<br/>HTML Rendering"]
+SSE["SSEHandler<br/>Server-Sent Events"]
 end
-CTRL_BASE --> CHAT
-CTRL_BASE --> PROJ
-CTRL_BASE --> PERM
-CTRL_BASE --> TASK
-CTRL_BASE --> CONF
-CTRL_BASE --> DASH
-CTRL_BASE --> INIT
-CHAT --> SSE
-DASH --> SSE
+subgraph "Core Services"
+ChatSys["ChatSystem"]
+BeingMgr["SiliconBeingManager"]
+ProjMgr["IProjectManager"]
+ACL["GlobalACL / PermissionManager"]
+LogMgr["LogManager"]
+Storage["IStorage / ITimeStorage / IWorkNoteStorage"]
+ConfigSvc["Config / AppConfigData"]
+RouterSvc["Router"]
+ServiceLoc["ServiceLocator"]
+end
+Controllers --> ChatSys
+Controllers --> BeingMgr
+Controllers --> ProjMgr
+Controllers --> ACL
+Controllers --> LogMgr
+Controllers --> Storage
+Controllers --> ConfigSvc
+Controllers --> RouterSvc
+Controllers --> ServiceLoc
+SSE --> RouterSvc
+Models --> Controllers
+Views --> Controllers
 ```
 
 **Diagram sources**
-- [Controller.cs:20-162](file://src/SiliconLife.Default/Web/Controller.cs#L20-L162)
-- [ChatController.cs:26-85](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L26-L85)
-- [ProjectController.cs:17-89](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L17-L89)
-- [PermissionController.cs:19-43](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L19-L43)
-- [TaskController.cs:17-42](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs#L17-L42)
-- [ConfigController.cs:22-48](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L22-L48)
-- [DashboardController.cs:18-47](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L18-L47)
-- [InitController.cs:23-53](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L23-L53)
-- [SSEHandler.cs:25-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L25-L108)
+- [ChatController.cs:26-42](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L26-L42)
+- [DashboardController.cs:19-31](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L19-L31)
+- [MemoryController.cs:20-29](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L20-L29)
+- [ProjectController.cs:18-27](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L18-L27)
+- [PermissionController.cs:19-26](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L19-L26)
+- [LogController.cs:20-29](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L20-L29)
+- [SSEHandler.cs](file://src/SiliconLife.App/Web/SSEHandler.cs)
 
 **Section sources**
-- [Controller.cs:20-162](file://src/SiliconLife.Default/Web/Controller.cs#L20-L162)
-- [ChatController.cs:26-85](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L26-L85)
-- [ProjectController.cs:17-89](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L17-L89)
-- [PermissionController.cs:19-43](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L19-L43)
-- [TaskController.cs:17-42](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs#L17-L42)
-- [ConfigController.cs:22-48](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L22-L48)
-- [DashboardController.cs:18-47](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L18-L47)
-- [InitController.cs:23-53](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L23-L53)
-- [SSEHandler.cs:25-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L25-L108)
+- [Controller.cs](file://src/SiliconLife.App/Web/Controller.cs)
+- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
 
 ## Core Components
-- Base Controller: Provides rendering helpers, JSON serialization, query/body parsing, cookies, headers, and redirection utilities.
-- Controllers: Route HTTP requests to domain logic and return structured JSON responses.
-- SSE Handler: Manages persistent SSE connections, heartbeats, and broadcasting events to users/channels.
+- Controllers: Route handlers implementing [WebCode] attribute, dispatching to specific actions based on URL path and HTTP method.
+- Models: Strongly-typed view models and DTOs for request/response payloads.
+- Services: Core services accessed via ServiceLocator (ChatSystem, SiliconBeingManager, IProjectManager, etc.).
+- SSE: Server-Sent Events support for real-time streaming.
 
-Key capabilities:
-- JSON rendering with camelCase property naming policy.
-- Query string and JSON body extraction.
-- Redirect and HTML/text rendering helpers.
-- SSE client lifecycle management and event broadcasting.
+Key runtime dependencies:
+- ServiceLocator.Instance.GetService<T>() for resolving services.
+- Request/Response abstractions for HTTP handling.
+- Router for SSE routing.
 
 **Section sources**
-- [Controller.cs:47-109](file://src/SiliconLife.Default/Web/Controller.cs#L47-L109)
-- [SSEHandler.cs:25-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L25-L108)
+- [Controller.cs](file://src/SiliconLife.App/Web/Controller.cs)
+- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
 
 ## Architecture Overview
-The API follows a layered design:
-- Presentation: Controllers expose REST endpoints and SSE streams.
-- Domain Services: Access managers, chat systems, project/task systems, and configuration.
-- Persistence/Audit: Token usage, logs, and storage abstractions.
-- Security: IP allow/deny lists, permission callbacks, and executor boundaries.
+The API follows a layered architecture:
+- Presentation: Controllers expose REST endpoints and serve HTML pages.
+- Domain Services: Core systems manage chat sessions, beings, projects, memory, tasks, and work notes.
+- Infrastructure: Storage, logging, configuration, and permission systems.
+
+```mermaid
+sequenceDiagram
+participant Client as "Client"
+participant Controller as "ChatController"
+participant Router as "Router"
+participant SSE as "SSEHandler"
+Client->>Controller : GET /api/chat/stream?channelId={uuid}
+Controller->>Router : HandleSSE(context, userId, channelId)
+Router->>SSE : Register stream for channelId
+SSE-->>Client : text/event-stream
+Note over Client,SSE : Real-time updates delivered via SSE
+```
+
+**Diagram sources**
+- [ChatController.cs:207-227](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L207-L227)
+- [SSEHandler.cs](file://src/SiliconLife.App/Web/SSEHandler.cs)
+
+## Detailed Component Analysis
+
+### REST Endpoints
+
+#### AboutController
+- Purpose: Serve the “About” page and plugin listing.
+- Routes:
+  - GET /about → Index (HTML)
+  - GET /about/index → Index (HTML)
+- Responses: HTML for index; 404 for unknown paths.
+
+**Section sources**
+- [AboutController.cs:30-55](file://src/SiliconLife.App/Web/Controllers/AboutController.cs#L30-L55)
+
+#### BeingController
+- Purpose: Manage silicon beings, AI configuration, and soul editing.
+- Routes:
+  - GET /beings → Index (HTML)
+  - GET /api/beings/list → List beings
+  - GET /api/beings/detail → Get being detail
+  - GET /api/beings/activity → Get being activity
+  - GET /beings/soul → Soul editor (HTML)
+  - GET /beings/ai-config → AI config editor (HTML)
+  - POST /api/beings/ai-config/save → Save AI config
+  - GET /api/beings/ai-config/models → List AI models
+  - POST /api/beings/soul/save → Save soul content
+- Authentication: None explicitly enforced in controller; access depends on application configuration.
+- Request/Response:
+  - List/Detail/Activity: JSON array/object with fields like id, name, activity, isCustomCompiled, soulContent, timers/tasks counts, AI client type/config.
+  - AI model discovery: Query params clientType, apiKey, region; returns models array.
+  - Save AI config: Body includes beingId, useIndependent, AIClientType, AIConfig.
+  - Save soul: Body includes markdown content.
+- Errors: Returns { error: "..." } or { success: false, error: "..." } on failure.
+
+**Section sources**
+- [BeingController.cs:75-121](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L75-L121)
+- [BeingController.cs:316-363](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L316-L363)
+- [BeingController.cs:365-414](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L365-L414)
+- [BeingController.cs:179-218](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L179-L218)
+
+#### ChatController
+- Purpose: Real-time chat, message history, file uploads, and stop-thinking.
+- Routes:
+  - GET /chat → Index (HTML)
+  - GET /api/chat/stream → SSE stream
+  - GET /api/chat/conversations → List conversations
+  - GET /api/chat/messages → List messages for a being
+  - GET /api/chat/history → Load session history
+  - POST /api/chat/send → Send message
+  - POST /api/chat/stop → Stop thinking/stream
+  - POST /api/chat/upload → Upload file (JSON or multipart)
+- Authentication: Requires valid user context; userId resolved from config.
+- SSE:
+  - Query param channelId optional; streams updates to connected clients.
+- Upload:
+  - JSON mode: requires filePath, channelId, isLocalPath.
+  - Multipart mode: supports file upload with automatic storage.
+  - Security: path traversal checks, file size limits, MIME detection.
+- Responses:
+  - Conversations: array of { sessionId, beingId, type, displayName, lastMessage, lastTime }.
+  - Messages: array of { id, senderId, content, timestamp, isOwn }.
+  - History: { messages: [...] } with roles, toolCallsJson, toolCallId.
+  - Upload: { success, messageId, fileName, fileSize, isLocalPath }.
+  - Stop thinking: { success } indicating cancellation outcome.
+- Errors: { error: "..."} or { success: false, error: "..." }.
 
 ```mermaid
 sequenceDiagram
@@ -110,502 +232,394 @@ participant Client as "Client"
 participant ChatCtrl as "ChatController"
 participant Router as "Router"
 participant SSE as "SSEHandler"
-participant IM as "IIMProvider"
-Client->>ChatCtrl : GET /api/chat/stream?channelId=...
+Client->>ChatCtrl : GET /api/chat/stream?channelId={uuid}
 ChatCtrl->>Router : HandleSSE(context, userId, channelId)
-Router->>SSE : register client
-SSE-->>Client : 200, text/event-stream
-Note over SSE,Client : Heartbeat and events streamed
-Client->>ChatCtrl : POST /api/chat/send
-ChatCtrl->>IM : HandleChatMessage(userId, channelId, content)
-IM-->>SSE : broadcast events to user/channel
-SSE-->>Client : events (chunks, complete, errors)
+Router->>SSE : Start stream
+SSE-->>Client : SSE events
+Note over Client,SSE : Stream continues until client disconnects or stop requested
 ```
 
 **Diagram sources**
-- [ChatController.cs:188-208](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L188-L208)
-- [SSEHandler.cs:68-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L68-L108)
-
-## Detailed Component Analysis
-
-### REST Endpoints
-
-#### Chat Endpoints
-- GET /api/chat/conversations
-  - Purpose: List conversations for the current user.
-  - Query: None.
-  - Response: Array of conversation items with sessionId, type, displayName, lastMessage, lastTime.
-  - Validation: None required.
-  - Example path: [GetConversations:210-270](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L210-L270)
-
-- GET /api/chat/messages?beingId={id}
-  - Purpose: Retrieve recent messages for a specific being/session.
-  - Query: beingId (GUID).
-  - Response: Array of message objects with id, senderId, content, timestamp, isOwn.
-  - Validation: beingId must be a valid GUID; otherwise returns empty array.
-  - Example path: [GetMessages:272-294](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L272-L294)
-
-- GET /api/chat/history?sessionId={id}
-  - Purpose: Fetch paginated chat history for a session.
-  - Query: sessionId (GUID).
-  - Response: Object with messages array containing id, senderId, content, thinking, role, senderName, timestamp, toolCallsJson, toolCallId.
-  - Validation: sessionId must be a valid GUID; otherwise returns empty messages.
-  - Example path: [GetHistory:296-343](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L296-L343)
-
-- POST /api/chat/send
-  - Purpose: Send a chat message.
-  - Body: { channelId: string, content: string }.
-  - Validation: channelId must be a valid GUID; content must be non-empty.
-  - Response: { success: boolean, error?: string }.
-  - Example path: [SendMessage:345-371](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L345-L371)
-
-- POST /api/chat/stop
-  - Purpose: Cancel an ongoing streaming response for a channel.
-  - Body: { channelId: string }.
-  - Validation: channelId must be a valid GUID.
-  - Response: { success: boolean }.
-  - Example path: [StopThinking:382-428](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L382-L428)
-
-- POST /api/chat/upload
-  - Purpose: Upload a file (local path reference or multipart).
-  - Modes:
-    - JSON body with filePath and channelId; security-checked path traversal prevention; max size 100MB.
-    - multipart/form-data with file; saved to temp uploads directory; max size 100MB.
-  - Response: { success: boolean, error?: string, messageId?: string, fileName?: string, fileSize?: number, isLocalPath?: boolean }.
-  - Example path: [UploadFile:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
-
-- GET /api/chat/stream
-  - Purpose: Real-time streaming via SSE for chat.
-  - Query: channelId (GUID).
-  - Response: Server-sent events (heartbeat, history, chunks, complete, error).
-  - Example path: [HandleSSE:188-208](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L188-L208)
+- [ChatController.cs:207-227](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L207-L227)
+- [SSEHandler.cs](file://src/SiliconLife.App/Web/SSEHandler.cs)
 
 **Section sources**
-- [ChatController.cs:210-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L210-L555)
+- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
+- [ChatController.cs:207-227](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L207-L227)
+- [ChatController.cs:229-300](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L229-L300)
+- [ChatController.cs:302-324](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L302-L324)
+- [ChatController.cs:326-373](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L326-L373)
+- [ChatController.cs:375-396](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L375-L396)
+- [ChatController.cs:407-447](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L407-L447)
+- [ChatController.cs:460-554](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L460-L554)
+- [ChatController.cs:617-693](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L617-L693)
 
-#### Project Workspace Endpoints
-- GET /api/projects/list
-  - Purpose: List projects with optional archive inclusion.
-  - Query: includeArchived (string, parseable to bool).
-  - Response: { success: boolean, data: [...], total: number }.
-  - Example path: [GetList:114-148](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L114-L148)
-
-- POST /api/projects/create
-  - Purpose: Create a new project.
-  - Body: { name: string, description?: string, createdBy?: string (GUID) }.
-  - Validation: name required; createdBy defaults to configured curator GUID if omitted.
-  - Response: { success: boolean, data: project }.
-  - Example path: [CreateProject:150-207](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L150-L207)
-
-- POST /api/projects/{id}/archive
-  - Purpose: Archive a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [ArchiveProject:209-233](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L209-L233)
-
-- POST /api/projects/{id}/restore
-  - Purpose: Restore an archived project.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [RestoreProject:235-259](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L235-L259)
-
-- POST /api/projects/{id}/destroy
-  - Purpose: Permanently delete a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [DestroyProject:261-285](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L261-L285)
-
-- GET /api/projects/detail?id={id}
-  - Purpose: Get project details.
-  - Query: id (GUID).
-  - Response: { success: boolean, data: projectDetails }.
-  - Example path: [GetProjectDetail:287-334](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L287-L334)
-
-- POST /api/projects/update
-  - Purpose: Update project name/description.
-  - Body: { projectId: string (GUID), name?: string, description?: string }.
-  - Response: { success: boolean, data: updatedProject }.
-  - Example path: [UpdateProject:336-385](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L336-L385)
-
-- POST /api/projects/assign
-  - Purpose: Assign a silicon being to a project.
-  - Body: { projectId: string (GUID), beingId: string (GUID) }.
-  - Response: { success: boolean, error?: string }.
-  - Example path: [AssignBeing:387-423](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L387-L423)
-
-- POST /api/projects/remove
-  - Purpose: Remove a silicon being from a project.
-  - Body: { projectId: string (GUID), beingId: string (GUID) }.
-  - Response: { success: boolean, error?: string }.
-  - Example path: [RemoveBeing:425-461](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L425-L461)
-
-- GET /api/projects/{id}/work-notes/list
-  - Purpose: List work notes for a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, data: [...], total: number }.
-  - Example path: [ListProjectWorkNotes:546-590](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L546-L590)
-
-- GET /api/projects/{id}/work-notes/read?pageNumber={num}
-  - Purpose: Read a specific work note page.
-  - Path: id (GUID), query: pageNumber (int).
-  - Response: { success: boolean, data: note }.
-  - Example path: [ReadProjectWorkNote:592-652](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L592-L652)
-
-- POST /api/projects/{id}/work-notes/create
-  - Purpose: Create a new work note page.
-  - Path: id (GUID).
-  - Body: { summary: string, content: string, keywords?: string, authorId?: string (GUID) }.
-  - Response: { success: boolean, data: note }.
-  - Example path: [CreateProjectWorkNote:654-728](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L654-L728)
-
-- POST /api/projects/{id}/work-notes/update
-  - Purpose: Update an existing work note page.
-  - Path: id (GUID).
-  - Body: { pageNumber: number, content?: string, summary?: string, keywords?: string, authorId?: string (GUID) }.
-  - Response: { success: boolean, data: note }.
-  - Example path: [UpdateProjectWorkNote:730-797](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L730-L797)
-
-- POST /api/projects/{id}/work-notes/delete
-  - Purpose: Delete a work note page.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [DeleteProjectWorkNote:799-820](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L799-L820)
-
-- GET /api/projects/{id}/tasks/list
-  - Purpose: List tasks for a project.
-  - Path: id (GUID).
-  - Response: { tasks: [...] }.
-  - Example path: [ListProjectTasks:66-67](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L66-L67)
-
-- POST /api/projects/{id}/tasks/create
-  - Purpose: Create a task for a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, data: task }.
-  - Example path: [CreateProjectTask:68-69](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L68-L69)
-
-- POST /api/projects/{id}/tasks/update
-  - Purpose: Update a task for a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, data: task }.
-  - Example path: [UpdateProjectTask:70-71](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L70-L71)
-
-- POST /api/projects/{id}/tasks/delete
-  - Purpose: Delete a task for a project.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [DeleteProjectTask:72-73](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L72-L73)
-
-- POST /api/projects/{id}/tasks/assign
-  - Purpose: Assign a silicon being to a task.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [AssignProjectTask:74-75](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L74-L75)
-
-- POST /api/projects/{id}/tasks/remove-assignee
-  - Purpose: Remove assignment from a task.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [RemoveProjectTaskAssignee:76-77](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L76-L77)
-
-- POST /api/projects/{id}/tasks/complete
-  - Purpose: Mark a task as complete.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [CompleteProjectTask:78-79](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L78-L79)
-
-- POST /api/projects/{id}/tasks/fail
-  - Purpose: Mark a task as failed.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [FailProjectTask:80-81](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L80-L81)
-
-- POST /api/projects/{id}/tasks/cancel
-  - Purpose: Cancel a task.
-  - Path: id (GUID).
-  - Response: { success: boolean, error?: string }.
-  - Example path: [CancelProjectTask:82-83](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L82-L83)
+#### KnowledgeController
+- Purpose: Knowledge graph visualization.
+- Routes:
+  - GET /knowledge → Index (HTML)
+  - GET /api/knowledge/graph → Graph nodes and edges
+- Responses: { nodes: [...], edges: [...] } where each node is { id, label } and each edge is { from, to, label }.
 
 **Section sources**
-- [ProjectController.cs:114-820](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L114-L820)
+- [KnowledgeController.cs:27-77](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs#L27-L77)
 
-#### Permission System Endpoints
-- GET /permissions/index?beingId={id}
-  - Purpose: Render permission management UI for a silicon being.
-  - Query: beingId (GUID).
-  - Response: HTML page.
-  - Example path: [Index:45-98](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L45-L98)
-
-- GET /api/permissions/list?beingId={id}
-  - Purpose: List permission rules for a silicon being.
-  - Query: beingId (GUID).
-  - Response: Array of rules with permissionType, resourcePrefix, result, description.
-  - Example path: [GetList:102-137](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L102-L137)
-
-- POST /api/permissions/save?beingId={id}
-  - Purpose: Save or remove a permission callback for a silicon being.
-  - Query: beingId (GUID).
-  - Body: { code: string }.
-  - Behavior: Validates code via compilation and security scanner; saves to disk; replaces runtime callback.
-  - Response: { success: boolean, message?: string, error?: string, details?: string }.
-  - Example path: [Save:139-273](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L139-L273)
+#### LogController
+- Purpose: Application logs browsing.
+- Routes:
+  - GET /logs → Index (HTML)
+  - GET /api/logs/list → Paginated logs
+  - GET /api/logs/beings → Being list (disabled in shared module)
+  - GET /api/logs/levels → Localized log levels
+- Query params for list: level, beingId, startDate, endDate, page, pageSize.
+- Response: { logs, page, pageSize, total, totalPages }.
 
 **Section sources**
-- [PermissionController.cs:45-273](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L45-L273)
+- [LogController.cs:31-136](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L31-L136)
+- [LogController.cs:138-166](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L138-L166)
 
-#### Task System Endpoints
-- GET /tasks/index
-  - Purpose: Render tasks UI.
-  - Response: HTML page.
-  - Example path: [Index:44-51](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs#L44-L51)
-
-- GET /api/tasks/list?beingId={id}
-  - Purpose: List tasks for a specific silicon being or all beings.
-  - Query: beingId (optional GUID).
-  - Response: Array of tasks with id, name, description, status, priority, timestamps, assignedTo, errorMessage.
-  - Example path: [GetList:53-79](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs#L53-L79)
-
-**Section sources**
-- [TaskController.cs:44-107](file://src/SiliconLife.Default/Web/Controllers/TaskController.cs#L44-L107)
-
-#### Configuration Endpoints
-- GET /config/index
-  - Purpose: Render configuration UI.
-  - Response: HTML page with grouped config fields and AI client options.
-  - Example path: [Index:50-63](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L50-L63)
-
-- POST /config/save
-  - Purpose: Save configuration values.
-  - Body: { key: string, value: string }.
-  - Behavior: Validates and converts value to target property type; supports nested dictionaries; filters AIConfig keys by current client; persists to disk.
-  - Response: { success: boolean, message?: string }.
-  - Example path: [Save:65-250](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L65-L250)
-
-- GET /config/aioptions?clientType={type}&key={key}
-  - Purpose: Get AI client configuration options for a given key.
-  - Query: clientType (string), key (string).
-  - Response: { success: boolean, hasOptions: boolean, options?: Record<string,string> }.
-  - Example path: [GetAIConfigOptions:583-627](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L583-L627)
+#### PermissionController
+- Purpose: Manage permission ACL rules and save permission callback code for a silicon being.
+- Routes:
+  - GET /permissions → Index (HTML)
+  - GET /api/permissions/list → List ACL rules
+  - POST /api/permissions/save → Save permission callback code
+- Validation: Requires beingId query param; validates being existence.
+- Save flow:
+  - Compiles code (validation), saves to storage with security scan, applies to running being.
+- Responses: { success, message } or { success, error, details }.
 
 **Section sources**
-- [ConfigController.cs:50-627](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L50-L627)
+- [PermissionController.cs:28-140](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L28-L140)
+- [PermissionController.cs:142-280](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L142-L280)
 
-#### Dashboard Endpoints
-- GET /dashboard/index
-  - Purpose: Render dashboard UI.
-  - Response: HTML page.
-  - Example path: [Index:49-56](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L49-L56)
-
-- GET /api/dashboard/stats
-  - Purpose: Get system statistics.
-  - Response: { beingCount: number, activeBeings: number, uptime: string, memoryMB: number }.
-  - Example path: [GetStats:58-71](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L58-L71)
-
-- GET /api/dashboard/metrics
-  - Purpose: Get message metrics over the last 20 minutes.
-  - Response: { timestamps: string[], messageCounts: number[] }.
-  - Example path: [GetMetrics:73-91](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L73-L91)
+#### SystemController
+- Purpose: System-level administrative control.
+- Routes:
+  - POST /api/system/shutdown → Graceful shutdown (localhost only)
+- Response: { status, message } on success; { error } with 403 if not from localhost.
 
 **Section sources**
-- [DashboardController.cs:49-91](file://src/SiliconLife.Default/Web/Controllers/DashboardController.cs#L49-L91)
+- [SystemController.cs:28-79](file://src/SiliconLife.App/Web/Controllers/SystemController.cs#L28-L79)
 
-#### Initialization Endpoints
-- GET /init
-  - Purpose: Render initialization form.
-  - Response: HTML form with language selector, nickname, curator name, AI client selection, data directory, skin selection.
-  - Example path: [ShowForm:66-137](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L66-L137)
-
-- POST /init
-  - Purpose: Submit initialization form.
-  - Body: Form fields including nickname, dataDirectory, curatorName, aiClientType, ai_* keys, webSkin, language.
-  - Behavior: Validates required fields; persists configuration; notifies router; redirects to "/".
-  - Response: Redirect to "/".
-  - Example path: [HandlePost:387-441](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L387-L441)
-
-- GET /init/browse?dir={path}
-  - Purpose: Browse directories for data directory selection.
-  - Query: dir (string).
-  - Response: { directories: [...], currentPath: string }.
-  - Example path: [HandleBrowse:321-385](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L321-L385)
+#### InitController
+- Purpose: First-run initialization and AI client configuration metadata.
+- Routes:
+  - GET /init → Initialization form (HTML)
+  - POST /init → Save initial config (nickname, curatorName, AI client type, skin, language)
+  - GET /init/ai-config-metadata → AI config metadata discovery
+- Features:
+  - Auto-discovers AI client factories and builds localized config fields.
+  - Generates dynamic UI for AI configuration with dependent dropdowns.
+- Response: JSON metadata for fields and options.
 
 **Section sources**
-- [InitController.cs:66-441](file://src/SiliconLife.Default/Web/Controllers/InitController.cs#L66-L441)
+- [InitController.cs:39-61](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L61)
+- [InitController.cs:440-486](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L440-L486)
+- [InitController.cs:355-438](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L355-L438)
 
-### WebSocket and SSE Endpoints
-- GET /api/chat/stream?channelId={id}
-  - Purpose: Establish an SSE connection for real-time chat streaming.
-  - Headers: text/event-stream, Cache-Control: no-cache, Access-Control-Allow-Origin: *
-  - Events: heartbeat, history, chunk, tool_call, complete, error.
-  - Example path: [HandleSSE:188-208](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L188-L208), [SSEHandler:68-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L68-L108)
-
-- SSE Broadcasting
-  - Methods: SendToUserAsync, SendToChannelAsync, SendToAllAsync, SendHistoryAsync.
-  - Example path: [SSEHandler:120-214](file://src/SiliconLife.Default/Web/SSEHandler.cs#L120-L214)
-
-**Section sources**
-- [ChatController.cs:188-208](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L188-L208)
-- [SSEHandler.cs:68-214](file://src/SiliconLife.Default/Web/SSEHandler.cs#L68-L214)
-
-### Authentication and Authorization
-- Authentication: Most endpoints rely on session cookies managed by the Web UI. Some administrative endpoints (e.g., permission callback save) validate presence of beingId query parameter.
-- Authorization: The permission system enforces a layered policy (curator bypass, deny/allow caches, callback, user prompts) for all I/O operations initiated by silicon beings.
+#### ConfigController
+- Purpose: Centralized configuration management and AI config options.
+- Routes:
+  - GET /config → Index (HTML)
+  - POST /config/save → Save a single config key/value
+  - GET /config/aioptions → Get AI config options for a key
+- Save semantics:
+  - Supports primitive types, enums, dictionaries.
+  - Filters AIConfig to supported keys for current client type.
+- Response: { success } or { success, message }.
 
 **Section sources**
-- [PermissionController.cs:45-98](file://src/SiliconLife.Default/Web/Controllers/PermissionController.cs#L45-L98)
-- [security.md:1-307](file://docs/en/security.md#L1-L307)
+- [ConfigController.cs:33-63](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L33-L63)
+- [ConfigController.cs:65-250](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L65-L250)
+- [ConfigController.cs:583-627](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L583-L627)
 
-### Security Model
-- Defense-in-depth: All I/O must pass through executors; executors enforce permission checks.
-- Permission types: NetworkAccess, CommandLine, FileAccess, Function, DataAccess.
-- Decision outcomes: Allowed, Denied, AskUser.
-- Caching: HighAllow and HighDeny caches reduce repeated prompts.
-- Dynamic compilation: Compile-time allowed references, runtime static analysis, encrypted persistence, atomic replacement.
-- Audit logging: All permission decisions are logged; token usage tracked for anomaly detection.
-
-**Section sources**
-- [security.md:1-307](file://docs/en/security.md#L1-L307)
-
-### Rate Limiting and Throttling
-- No explicit API-level rate limiting is implemented in the controllers. Executors enforce timeouts per operation type and isolate threads to prevent cascading failures.
+#### DashboardController
+- Purpose: System statistics and metrics.
+- Routes:
+  - GET /dashboard → Index (HTML)
+  - GET /api/dashboard/stats → Stats
+  - GET /api/dashboard/metrics → Metrics
+- Responses:
+  - Stats: { beingCount, activeBeings, uptime, memoryMB }
+  - Metrics: { timestamps, messageCounts }
 
 **Section sources**
-- [security.md:123-137](file://docs/en/security.md#L123-L137)
+- [DashboardController.cs:33-48](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L48)
+- [DashboardController.cs:59-92](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L59-L92)
 
-### Error Handling
-- Standardized error responses: JSON with camelCase fields. Typical fields include error.code, error.message, error.details.
-- Common error codes: PERMISSION_DENIED (403), NOT_FOUND (404), VALIDATION_ERROR (400), INTERNAL_ERROR (500), SERVICE_UNAVAILABLE (503).
-- Controller rendering: RenderJson serializes data with camelCase and sets appropriate Content-Type and Cache-Control headers.
-
-**Section sources**
-- [Controller.cs:47-63](file://src/SiliconLife.Default/Web/Controller.cs#L47-L63)
-- [api-reference.md:408-431](file://docs/en/api-reference.md#L408-L431)
-
-### Parameter Validation and Response Formatting
-- Validation patterns:
-  - GUID parsing for identifiers (e.g., channelId, beingId, projectId).
-  - Presence checks for required fields (e.g., content, name).
-  - Size limits for uploads (e.g., 100MB).
-  - Path traversal prevention for file uploads.
-- Response formatting:
-  - JSON with camelCase property names.
-  - Consistent top-level structure for success/error responses.
-  - Arrays for collections, objects for single resources.
+#### MemoryController
+- Purpose: Memory entries browsing, timeline, search, and tracing summaries.
+- Routes:
+  - GET /memory → Index (HTML)
+  - GET /api/memory/list → List entries with filters
+  - GET /api/memory/detail/{id} → Detail
+  - GET /api/memory/stats → Statistics
+  - GET /api/memory/search → Search
+  - GET /api/memory/beings → Beings list
+  - GET /api/memory/trace/{id} → Trace original entries for a summary
+  - GET /api/memory/timeline-html → Timeline HTML
+- Filters: type, keyword, startDate, endDate, showSummariesOnly, page, pageSize.
+- Responses: paginated lists, statistics, timelines, traces.
 
 **Section sources**
-- [ChatController.cs:272-294](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L272-L294)
-- [ProjectController.cs:150-207](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L150-L207)
-- [ConfigController.cs:65-250](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L65-L250)
+- [MemoryController.cs:31-56](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L31-L56)
+- [MemoryController.cs:73-168](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L73-L168)
+- [MemoryController.cs:513-552](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L513-L552)
+- [MemoryController.cs:554-612](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L554-L612)
+- [MemoryController.cs:614-649](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L614-L649)
+- [MemoryController.cs:651-672](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L651-L672)
+- [MemoryController.cs:674-725](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L674-L725)
+- [MemoryController.cs:170-245](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L170-L245)
 
-### API Versioning and Backward Compatibility
-- The English API reference documents a version banner indicating alpha status. No explicit versioned URL scheme is present in the controllers examined.
-- Backward compatibility is not explicitly documented; consumers should treat endpoints as alpha and expect changes.
-
-**Section sources**
-- [api-reference.md:1-10](file://docs/en/api-reference.md#L1-L10)
-
-### Practical Usage Examples and Integration Patterns
-- SSE streaming: Use EventSource to consume /api/chat/stream; handle chunk, tool_call, complete, error events.
-- Chat send: POST /api/chat/send with JSON body containing channelId and content.
-- Project work notes: Use CRUD endpoints under /api/projects/{id}/work-notes with pageNumber as path segment.
-- Configuration: POST /config/save with { key, value }; use /config/aioptions to discover AI client options.
-
-**Section sources**
-- [api-reference.md:434-473](file://docs/en/api-reference.md#L434-L473)
-- [ChatController.cs:345-371](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L345-L371)
-- [ProjectController.cs:546-728](file://src/SiliconLife.Default/Web/Controllers/ProjectController.cs#L546-L728)
-- [ConfigController.cs:65-250](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L65-L250)
-
-### Client Implementation Guidelines
-- Use camelCase for JSON property names when sending requests.
-- Implement SSE event handlers for chat streaming.
-- Respect upload size limits and path restrictions.
-- Cache frequently accessed configuration values locally to minimize requests.
+#### TaskController
+- Purpose: Task listing for beings or all.
+- Routes:
+  - GET /tasks → Index (HTML)
+  - GET /api/tasks/list → Tasks (filter by beingId optional)
+- Response: Array of tasks with fields like id, name, description, status, priority, timestamps, assignedTo.
 
 **Section sources**
-- [Controller.cs:47-63](file://src/SiliconLife.Default/Web/Controller.cs#L47-L63)
-- [ChatController.cs:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
+- [TaskController.cs:30-43](file://src/SiliconLife.App/Web/Controllers/TaskController.cs#L30-L43)
+- [TaskController.cs:54-80](file://src/SiliconLife.App/Web/Controllers/TaskController.cs#L54-L80)
+
+#### ProjectController
+- Purpose: Project lifecycle, assignments, work notes, tasks.
+- Routes:
+  - GET /project → Index (HTML)
+  - GET /project/{id}/work-notes → Work notes page
+  - GET /api/projects/list → List projects
+  - POST /api/projects/create → Create project
+  - POST /api/projects/{id}/archive → Archive project
+  - POST /api/projects/{id}/restore → Restore project
+  - POST /api/projects/{id}/destroy → Destroy project
+  - GET /api/projects/detail → Project detail
+  - POST /api/projects/{id}/update → Update project
+  - POST /api/projects/{id}/assign → Assign being
+  - POST /api/projects/{id}/remove → Remove being
+  - GET /api/projects/{id}/work-notes/list → List work notes
+  - GET /api/projects/{id}/work-notes/read → Read work note
+  - POST /api/projects/{id}/work-notes/create → Create work note
+  - POST /api/projects/{id}/work-notes/update → Update work note
+  - POST /api/projects/{id}/work-notes/delete → Delete work note
+  - GET /api/projects/{id}/tasks/list → List tasks
+  - POST /api/projects/{id}/tasks/create → Create task
+  - POST /api/projects/{id}/tasks/update → Update task
+  - POST /api/projects/{id}/tasks/delete → Delete task
+  - POST /api/projects/{id}/tasks/assign → Assign task
+  - POST /api/projects/{id}/tasks/remove-assignee → Remove assignee
+  - POST /api/projects/{id}/tasks/complete → Complete task
+  - POST /api/projects/{id}/tasks/fail → Fail task
+  - POST /api/projects/{id}/tasks/cancel → Cancel task
+- Responses: Standard { success, data, error } patterns; IDs are GUID strings.
+
+**Section sources**
+- [ProjectController.cs:29-90](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L29-L90)
+- [ProjectController.cs:115-152](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L115-L152)
+- [ProjectController.cs:154-215](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L154-L215)
+- [ProjectController.cs:217-293](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L217-L293)
+- [ProjectController.cs:295-342](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L295-L342)
+- [ProjectController.cs:344-393](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L344-L393)
+- [ProjectController.cs:395-469](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L395-L469)
+- [ProjectController.cs:554-598](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L554-L598)
+- [ProjectController.cs:600-660](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L600-L660)
+- [ProjectController.cs:662-736](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L662-L736)
+- [ProjectController.cs:738-800](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L738-L800)
+
+#### WorkNoteController
+- Purpose: Work notes management for a silicon being.
+- Routes:
+  - GET /work-notes → Index (HTML)
+  - GET /api/work-notes/list → List notes
+  - GET /api/work-notes/read → Read note by page number
+  - GET /api/work-notes/directory → Directory listing
+  - GET /api/work-notes/search → Search notes
+- Responses: Lists, directories, and note details with metadata.
+
+**Section sources**
+- [WorkNoteController.cs:31-50](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs#L31-L50)
+- [WorkNoteController.cs:84-120](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs#L84-L120)
+- [WorkNoteController.cs:122-175](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs#L122-L175)
+- [WorkNoteController.cs:177-202](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs#L177-L202)
+- [WorkNoteController.cs:204-251](file://src/SiliconLife.App/Web/Controllers/WorkNoteController.cs#L204-L251)
+
+#### ChatHistoryController
+- Purpose: Browse chat histories for beings and sessions.
+- Routes:
+  - GET /chat-history → List conversations (HTML)
+  - GET /chat-history-detail → Detail view (HTML)
+  - GET /api/chat-history/conversations → List conversations for a being
+  - GET /api/chat-history/messages → List messages for a session
+  - GET /group-chat-history-detail → Group chat detail (HTML)
+  - GET /broadcast-history-detail → Broadcast detail (HTML)
+- Responses: Conversations list, message arrays with tool call/result pairing.
+
+**Section sources**
+- [ChatHistoryController.cs:41-62](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L41-L62)
+- [ChatHistoryController.cs:95-139](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L95-L139)
+- [ChatHistoryController.cs:214-346](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L214-L346)
+- [ChatHistoryController.cs:350-417](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L350-L417)
+- [ChatHistoryController.cs:421-471](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L421-L471)
+
+### WebSocket Streaming (SSE)
+- Endpoint: GET /api/chat/stream
+- Behavior: Establishes a persistent connection to stream chat updates for a given channelId.
+- Usage: Clients should pass channelId as a query parameter; if omitted, server may route to default or fail depending on context.
+- Cancellation: POST /api/chat/stop with channelId to cancel active streams.
+
+```mermaid
+flowchart TD
+Start(["Client connects SSE"]) --> ReadParams["Read channelId from query"]
+ReadParams --> Validate{"channelId valid?"}
+Validate --> |No| Close["Close connection with error"]
+Validate --> |Yes| Register["Register stream with Router"]
+Register --> Stream["Send events to client"]
+Stream --> StopReq{"Stop requested?"}
+StopReq --> |Yes| Cancel["Cancel stream via StreamCancellationManager"]
+Cancel --> Close
+StopReq --> |No| Stream
+```
+
+**Diagram sources**
+- [ChatController.cs:207-227](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L207-L227)
+- [ChatController.cs:407-447](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L407-L447)
+- [StreamCancellationManager.cs](file://src/SiliconLife.Core/Chat/StreamCancellationManager.cs)
+
+**Section sources**
+- [ChatController.cs:207-227](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L207-L227)
+- [ChatController.cs:407-447](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L407-L447)
+
+### AI Client Interfaces and Discovery
+- IAIClientFactory: Discovers AI client factories via reflection; provides config keys metadata and options.
+- IAIClient: AI client interface used by controllers to interact with configured providers.
+- Discovery:
+  - Auto-discovers factories across assemblies.
+  - Builds localized display names and options for configuration UI.
+- Usage:
+  - Get AI models endpoint queries factory for model options.
+  - Save AI config applies per-being overrides or global defaults.
+
+**Section sources**
+- [IAIClientFactory.cs](file://src/SiliconLife.Common/AI/IAIClientFactory.cs)
+- [IAIClient.cs](file://src/SiliconLife.Common/AI/IAIClient.cs)
+- [BeingController.cs:365-414](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L365-L414)
+- [InitController.cs:268-315](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L268-L315)
+
+### Logging Endpoints
+- LogController provides paginated logs with filtering by level, beingId/system, and date range.
+- Levels endpoint returns localized level names for UI.
+
+**Section sources**
+- [LogController.cs:59-136](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L59-L136)
+- [LogController.cs:145-166](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L145-L166)
+- [LogManager.cs](file://src/SiliconLife.Core/Logging/LogManager.cs)
+- [ILogger.cs](file://src/SiliconLife.Core/Logging/ILogger.cs)
+
+### Administrative Controls
+- SystemController: POST /api/system/shutdown is restricted to localhost.
+- PermissionController: Saves permission callback code with compile and security scan steps.
+
+**Section sources**
+- [SystemController.cs:33-79](file://src/SiliconLife.App/Web/Controllers/SystemController.cs#L33-L79)
+- [PermissionController.cs:142-280](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L142-L280)
 
 ## Dependency Analysis
+Controllers depend on core services resolved via ServiceLocator. Key dependencies include:
+- ChatSystem: For chat sessions, messages, and metrics.
+- SiliconBeingManager: For beings, souls, tasks, timers, and work notes.
+- IProjectManager: For project lifecycle and work notes.
+- GlobalACL/PermissionManager: For permission policies and callbacks.
+- IStorage/ITimeStorage/IWorkNoteStorage: For persistence.
+- Config/AppConfigData: For runtime configuration and AI client settings.
+
 ```mermaid
-classDiagram
-class Controller {
-+Handle()
-+RenderHtml(html, statusCode)
-+RenderJson(data, statusCode)
-+GetQueryValue(key, default)
-+GetJsonBody<T>()
-}
-class ChatController {
-+Handle()
-+HandleSSE()
-+GetConversations()
-+GetMessages()
-+GetHistory()
-+SendMessage()
-+StopThinking()
-+UploadFile()
-}
-class SSEHandler {
-+HandleSSERequest(context, userId, channelId)
-+SendToUserAsync(userId, eventType, data)
-+SendToChannelAsync(channelId, eventType, data)
-+SendToAllAsync(eventType, data)
-+SendHistoryAsync(client, messages, requestUserId)
-}
-Controller <|-- ChatController
-ChatController --> SSEHandler : "uses"
+graph LR
+ChatCtrl["ChatController"] --> ChatSys["ChatSystem"]
+ChatCtrl --> BeingMgr["SiliconBeingManager"]
+ChatCtrl --> Router["Router"]
+BeingCtrl["BeingController"] --> BeingMgr
+BeingCtrl --> ACL["GlobalACL / PermissionManager"]
+LogCtrl["LogController"] --> LogMgr["LogManager"]
+ProjCtrl["ProjectController"] --> ProjMgr["IProjectManager"]
+ProjCtrl --> BeingMgr
+MemCtrl["MemoryController"] --> BeingMgr
+MemCtrl --> Storage["IStorage / ITimeStorage / IWorkNoteStorage"]
+SysCtrl["SystemController"] --> Router
+ConfCtrl["ConfigController"] --> ConfigSvc["Config / AppConfigData"]
+ConfCtrl --> ACL
 ```
 
 **Diagram sources**
-- [Controller.cs:20-162](file://src/SiliconLife.Default/Web/Controller.cs#L20-L162)
-- [ChatController.cs:26-85](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L26-L85)
-- [SSEHandler.cs:25-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L25-L108)
+- [ChatController.cs:35-42](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L35-L42)
+- [BeingController.cs:30-35](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L30-L35)
+- [LogController.cs:25-29](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L25-L29)
+- [ProjectController.cs:23-27](file://src/SiliconLife.App/Web/Controllers/ProjectController.cs#L23-L27)
+- [MemoryController.cs:25-29](file://src/SiliconLife.App/Web/Controllers/MemoryController.cs#L25-L29)
+- [SystemController.cs:26-27](file://src/SiliconLife.App/Web/Controllers/SystemController.cs#L26-L27)
+- [ConfigController.cs:24-31](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L24-L31)
 
 **Section sources**
-- [Controller.cs:20-162](file://src/SiliconLife.Default/Web/Controller.cs#L20-L162)
-- [ChatController.cs:26-85](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L26-L85)
-- [SSEHandler.cs:25-108](file://src/SiliconLife.Default/Web/SSEHandler.cs#L25-L108)
+- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
+- [ChatSystem.cs](file://src/SiliconLife.Core/Chat/ChatSystem.cs)
+- [SiliconBeingManager.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs)
+- [IProjectManager.cs](file://src/SiliconLife.Core/Project/IProjectManager.cs)
+- [GlobalACL.cs](file://src/SiliconLife.Core/Security/GlobalACL.cs)
+- [PermissionManager.cs](file://src/SiliconLife.Core/Security/PermissionManager.cs)
+- [IStorage.cs](file://src/SiliconLife.Core/Storage/IStorage.cs)
+- [ITimeStorage.cs](file://src/SiliconLife.Core/Storage/ITimeStorage.cs)
+- [IWorkNoteStorage.cs](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs)
+- [Config.cs](file://src/SiliconLife.Core/Config/Config.cs)
+- [AppConfigData.cs](file://src/SiliconLife.App/Data/AppConfigData.cs)
 
 ## Performance Considerations
-- SSE heartbeats occur periodically; clients should handle disconnections gracefully.
-- Executors enforce timeouts and isolate threads to avoid cross-beings contention.
-- Large uploads are rejected early to conserve bandwidth and disk space.
-
-[No sources needed since this section provides general guidance]
+- SSE streaming: Keep channelIds scoped; avoid broadcasting to unneeded channels to reduce overhead.
+- Pagination: Use page/pageSize parameters for logs, memory, and project work notes to limit payload sizes.
+- File uploads: Respect size limits and validate MIME types; store in appropriate storage backend.
+- Memory queries: Apply filters early (keyword, type, date range) to minimize dataset size.
+- AI config discovery: Cache factory metadata where feasible to reduce reflection overhead.
 
 ## Troubleshooting Guide
-- SSE connection drops: Verify network stability; server sends periodic heartbeat events.
-- Permission denied errors: Review user frequency caches and permission callback for the being.
-- Upload failures: Check file size limits, path traversal prevention, and existence of local paths.
-- Configuration save errors: Validate property types and AI client key availability.
+Common issues and resolutions:
+- Invalid or missing IDs:
+  - Ensure GUID parameters (id, beingId, channelId) are valid; endpoints return { error: "..." } or { success: false, error: "..." } on failure.
+- Upload failures:
+  - Verify file size (< 100MB), path traversal prevention, and proper multipart/form-data or JSON body format.
+- SSE not receiving updates:
+  - Confirm channelId query parameter and that Router is properly handling the stream registration.
+- Permission callback save errors:
+  - Compilation failures indicate invalid code; review compile errors and security scan results.
+- Shutdown restrictions:
+  - POST /api/system/shutdown only accepts localhost requests; verify network configuration.
 
 **Section sources**
-- [SSEHandler.cs:41-66](file://src/SiliconLife.Default/Web/SSEHandler.cs#L41-L66)
-- [security.md:161-186](file://docs/en/security.md#L161-L186)
-- [ChatController.cs:441-555](file://src/SiliconLife.Default/Web/Controllers/ChatController.cs#L441-L555)
-- [ConfigController.cs:65-250](file://src/SiliconLife.Default/Web/Controllers/ConfigController.cs#L65-L250)
+- [ChatController.cs:375-396](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L375-L396)
+- [ChatController.cs:460-554](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L460-L554)
+- [ChatController.cs:407-447](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L407-L447)
+- [PermissionController.cs:233-258](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L233-L258)
+- [SystemController.cs:48-55](file://src/SiliconLife.App/Web/Controllers/SystemController.cs#L48-L55)
 
 ## Conclusion
-Silicon Life Collective exposes a comprehensive REST API with SSE streaming for real-time chat, alongside robust permission enforcement and executor-based security boundaries. Clients should adhere to camelCase JSON conventions, implement SSE event handling, and respect validation and upload constraints. Administrators can manage permission callbacks and configuration through dedicated endpoints.
-
-[No sources needed since this section summarizes without analyzing specific files]
+This API reference documents REST endpoints and SSE streaming for Silicon Life Collective’s web server. Controllers expose comprehensive functionality for chat, knowledge, logging, permissions, configuration, dashboard, memory, tasks, projects, and work notes. SSE enables real-time chat updates, while robust request validation and error responses ensure predictable behavior. Administrators can manage system shutdown and permissions, and developers can integrate via documented endpoints and schemas.
 
 ## Appendices
 
-### Authentication and Cookies
-- Session cookies are used for authentication. Ensure cookies are included with requests when interacting with protected endpoints.
+### Authentication and Authorization
+- Authentication: Not enforced at the controller level in the analyzed files; access control depends on application configuration and middleware.
+- Authorization:
+  - PermissionController requires valid beingId and being existence.
+  - SystemController restricts shutdown to localhost.
+  - Many endpoints assume a valid user context (userId) for chat operations.
 
 **Section sources**
-- [api-reference.md:11-15](file://docs/en/api-reference.md#L11-L15)
+- [PermissionController.cs:47-75](file://src/SiliconLife.App/Web/Controllers/PermissionController.cs#L47-L75)
+- [SystemController.cs:48-55](file://src/SiliconLife.App/Web/Controllers/SystemController.cs#L48-L55)
+- [ChatController.cs:41-42](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L41-L42)
 
-### IP Allow/Deny Lists
-- WebSecurity supports enabling/disabling allow/deny lists and toggling blacklist mode. Configure via loaded configuration.
+### Rate Limiting and Versioning
+- Rate limiting: Not implemented in the analyzed controllers.
+- Versioning: No explicit version prefix observed in URLs; consider adding version segments (e.g., /v1/) in future iterations for backward compatibility.
 
-**Section sources**
-- [WebSecurity.cs:34-163](file://src/SiliconLife.Default/Web/WebSecurity.cs#L34-L163)
-
-### Model References
-- ViewModel base and chat view model define UI data structures used by controllers.
-
-**Section sources**
-- [ViewModelBase.cs:20-31](file://src/SiliconLife.Default/Web/Models/ViewModelBase.cs#L20-L31)
-- [ChatViewModel.cs:16-40](file://src/SiliconLife.Default/Web/Models/ChatViewModel.cs#L16-L40)
+### Backward Compatibility
+- Prefer additive changes to request/response schemas.
+- Maintain stable GUID-based identifiers across endpoints.
+- Keep query parameter names consistent; introduce deprecation notices before removal.
