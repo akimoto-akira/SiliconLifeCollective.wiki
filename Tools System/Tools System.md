@@ -7,15 +7,14 @@
 - [ToolDefinition.cs](file://src/SiliconLife.Core/Tools/ToolDefinition.cs)
 - [ToolCall.cs](file://src/SiliconLife.Core/Tools/ToolCall.cs)
 - [ToolResult.cs](file://src/SiliconLife.Core/Tools/ToolResult.cs)
-- [SiliconManagerOnlyAttribute.cs](file://src/SiliconLife.Core/Tools/SiliconManagerOnlyAttribute.cs)
+- [ToolActionAttribute.cs](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs)
+- [ToolScenarioAttribute.cs](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs)
 - [ChatTool.cs](file://src/SiliconLife.Common/Tools/ChatTool.cs)
+- [ConfigTool.cs](file://src/SiliconLife.Common/Tools/ConfigTool.cs)
+- [DiskTool.cs](file://src/SiliconLife.Common/Tools/DiskTool.cs)
+- [ExecuteCodeTool.cs](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs)
 - [KnowledgeTool.cs](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs)
-- [ProjectTool.cs](file://src/SiliconLife.Common/Tools/ProjectTool.cs)
-- [TaskTool.cs](file://src/SiliconLife.Common/Tools/TaskTool.cs)
-- [WorkNoteTool.cs](file://src/SiliconLife.Common/Tools/WorkNoteTool.cs)
-- [SystemTool.cs](file://src/SiliconLife.Common/Tools/SystemTool.cs)
-- [tools-reference.md](file://docs/en/tools-reference.md)
-- [silicon-being-guide.md](file://docs/en/silicon-being-guide.md)
+- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
 </cite>
 
 ## Table of Contents
@@ -28,16 +27,15 @@
 7. [Performance Considerations](#performance-considerations)
 8. [Troubleshooting Guide](#troubleshooting-guide)
 9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
 
 ## Introduction
-The Tools System enables silicon beings to interact with external resources and perform actions by invoking tools through AI prompts. Tools implement a common contract, are discovered and registered automatically, and are executed with strict permission checks and execution contexts. This document explains the ToolManager architecture, the ITool interface, tool definition patterns, registration and discovery mechanisms, invocation flows, built-in tools, security models, and best practices for building custom tools.
+The Tools System enables silicon beings to invoke capabilities exposed as tools. Tools are represented by the ITool interface and are managed centrally by ToolManager. Tool definitions are emitted as JSON Schema-compatible parameter specifications for AI consumption. Execution is permission-aware, supports scenario-based visibility, and records outcomes to the being’s memory for auditability.
 
 ## Project Structure
 The Tools System spans three layers:
-- Core abstractions and manager: located under src/SiliconLife.Core/Tools
-- Built-in tools: located under src/SiliconLife.Common/Tools
-- Documentation: located under docs/en/*.md
+- Core abstractions and orchestration live in SiliconLife.Core/Tools
+- Built-in tools live in SiliconLife.Common/Tools
+- Registration and discovery are integrated with ServiceLocator and ToolManager
 
 ```mermaid
 graph TB
@@ -47,378 +45,380 @@ TM["ToolManager.cs"]
 TD["ToolDefinition.cs"]
 TC["ToolCall.cs"]
 TR["ToolResult.cs"]
-SMO["SiliconManagerOnlyAttribute.cs"]
+TAA["ToolActionAttribute.cs"]
+TSA["ToolScenarioAttribute.cs"]
 end
 subgraph "Built-in Tools"
 CT["ChatTool.cs"]
+CFG["ConfigTool.cs"]
+DT["DiskTool.cs"]
+ECT["ExecuteCodeTool.cs"]
 KT["KnowledgeTool.cs"]
-PT["ProjectTool.cs"]
-TT["TaskTool.cs"]
-WNT["WorkNoteTool.cs"]
-ST["SystemTool.cs"]
 end
-subgraph "Docs"
-TRD["tools-reference.md"]
-SBG["silicon-being-guide.md"]
+subgraph "Integration"
+SL["ServiceLocator.cs"]
 end
-TM --> ITool
-TM --> SMO
-TM --> TD
-TM --> TR
-TM --> TC
-CT --> ITool
-KT --> ITool
-PT --> ITool
-TT --> ITool
-WNT --> ITool
-ST --> ITool
-TRD -. references .-> CT
-TRD -. references .-> KT
-TRD -. references .-> PT
-TRD -. references .-> TT
-TRD -. references .-> WNT
-TRD -. references .-> ST
+ITool --> TM
+TD --> TM
+TAA --> TM
+TSA --> TM
+CT --> TM
+CFG --> TM
+DT --> TM
+ECT --> TM
+KT --> TM
+SL --> TM
 ```
 
 **Diagram sources**
-- [ToolManager.cs:1-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L430)
-- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
-- [ToolDefinition.cs:1-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L1-L47)
-- [ToolCall.cs:1-36](file://src/SiliconLife.Core/Tools/ToolCall.cs#L1-L36)
-- [ToolResult.cs:1-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L1-L59)
-- [SiliconManagerOnlyAttribute.cs:1-24](file://src/SiliconLife.Core/Tools/SiliconManagerOnlyAttribute.cs#L1-L24)
-- [ChatTool.cs:1-227](file://src/SiliconLife.Common/Tools/ChatTool.cs#L1-L227)
-- [KnowledgeTool.cs:1-461](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L1-L461)
-- [ProjectTool.cs:1-398](file://src/SiliconLife.Common/Tools/ProjectTool.cs#L1-L398)
-- [TaskTool.cs:1-423](file://src/SiliconLife.Common/Tools/TaskTool.cs#L1-L423)
-- [WorkNoteTool.cs:1-375](file://src/SiliconLife.Common/Tools/WorkNoteTool.cs#L1-L375)
-- [SystemTool.cs:1-401](file://src/SiliconLife.Common/Tools/SystemTool.cs#L1-L401)
-- [tools-reference.md:1-872](file://docs/en/tools-reference.md#L1-L872)
-- [silicon-being-guide.md:1-597](file://docs/en/silicon-being-guide.md#L1-L597)
+- [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolDefinition.cs:20-46](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L46)
+- [ToolCall.cs:19-35](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L35)
+- [ToolResult.cs:19-58](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L58)
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
+- [ChatTool.cs:25-27](file://src/SiliconLife.Common/Tools/ChatTool.cs#L25-L27)
+- [ConfigTool.cs:26-28](file://src/SiliconLife.Common/Tools/ConfigTool.cs#L26-L28)
+- [DiskTool.cs:25-26](file://src/SiliconLife.Common/Tools/DiskTool.cs#L25-L26)
+- [ExecuteCodeTool.cs:27-29](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs#L27-L29)
+- [KnowledgeTool.cs:25-26](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L25-L26)
+- [ServiceLocator.cs:160-189](file://src/SiliconLife.Core/ServiceLocator.cs#L160-L189)
 
 **Section sources**
-- [ToolManager.cs:1-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L430)
-- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
-- [tools-reference.md:1-872](file://docs/en/tools-reference.md#L1-L872)
+- [ITool.cs:14-52](file://src/SiliconLife.Core/Tools/ITool.cs#L14-L52)
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolDefinition.cs:20-46](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L46)
+- [ToolCall.cs:19-35](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L35)
+- [ToolResult.cs:19-58](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L58)
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
+- [ServiceLocator.cs:160-189](file://src/SiliconLife.Core/ServiceLocator.cs#L160-L189)
 
 ## Core Components
-- ITool: Contract defining tool identity, localization, parameter schema, and execution.
-- ToolManager: Discovers, registers, and executes tools; converts JSON parameters to native types; records execution in memory.
+- ITool: Defines the contract for tools, including name, description, localized display name, parameter schema, and execution.
+- ToolManager: Central registry and orchestrator for tools. Handles discovery, permission filtering, execution, and memory logging.
 - ToolDefinition: Lightweight DTO for tool metadata and parameter schema.
-- ToolCall: Represents a single tool call from an AI response.
-- ToolResult: Standardized result container for success/failure and structured data.
-- SiliconManagerOnlyAttribute: Marker to restrict tools to Silicon Curator.
+- ToolCall: Represents a single tool invocation from an AI response.
+- ToolResult: Standardized result container for success/failure, messages, and structured data.
+- ToolActionAttribute: Declares allowable actions for a tool to support granular permission filtering.
+- ToolScenarioAttribute: Flags tools with applicable scenarios (chat, task, timer, memory compression, project).
 
-Key behaviors:
-- Reflection-based discovery filters by attribute and constructor requirements.
-- Parameter conversion handles System.Text.Json’s JsonElement values.
-- Execution logging and memory recording for observability.
-- Curator-only tool visibility controlled by attribute and manager mode.
+Key responsibilities:
+- Discovery: Reflection-based scanning of assemblies for ITool implementations.
+- Permission filtering: Action-level filtering of tool schemas and runtime enforcement.
+- Execution: Parameter conversion, validation, execution, and memory recording.
+- Safety: Centralized parameter normalization and truncation for large outputs.
 
 **Section sources**
-- [ITool.cs:16-52](file://src/SiliconLife.Core/Tools/ITool.cs#L16-L52)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [ToolDefinition.cs:20-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L47)
-- [ToolCall.cs:19-36](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L36)
-- [ToolResult.cs:19-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L59)
-- [SiliconManagerOnlyAttribute.cs:16-24](file://src/SiliconLife.Core/Tools/SiliconManagerOnlyAttribute.cs#L16-L24)
+- [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolDefinition.cs:20-46](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L46)
+- [ToolCall.cs:19-35](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L35)
+- [ToolResult.cs:19-58](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L58)
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
 
 ## Architecture Overview
-The ToolManager orchestrates tool lifecycle: discovery, registration, definition export, invocation, and result handling. Tools declare capabilities via JSON Schema and are executed with caller context and permission checks.
+The Tools System follows a layered design:
+- Abstraction: ITool defines the capability surface.
+- Orchestration: ToolManager discovers, filters, and executes tools.
+- Execution Pipeline: Tools delegate to executors or services (e.g., DiskTool to DiskExecutor).
+- Integration: ServiceLocator supplies runtime services (e.g., ChatSystem, IKnowledgeNetwork).
 
 ```mermaid
 sequenceDiagram
 participant AI as "AI"
 participant TM as "ToolManager"
-participant Perm as "PermissionManager"
-participant Exec as "Executors"
 participant Tool as "ITool"
-AI->>TM : "GetToolDefinitions()"
-TM-->>AI : "List<ToolDefinition>"
-AI->>TM : "ExecuteTool(name, args, being)"
-TM->>TM : "Lookup tool, convert params"
-TM->>Perm : "Validate permission chain"
-Perm-->>TM : "Allow/Deny"
-alt Allow
-TM->>Tool : "Execute(callerId, convertedArgs)"
-Tool->>Exec : "Resource access (optional)"
+participant Exec as "Executors/Services"
+AI->>TM : "GetToolDefinitions(scenario, beingId, permissions)"
+TM->>TM : "Filter action enums and scenarios"
+TM-->>AI : "ToolDefinition[] (JSON Schema)"
+AI->>TM : "ExecuteTool(name, parameters, being, projectId)"
+TM->>TM : "Convert parameters to native types"
+TM->>TM : "Check action permissions (merged global+project)"
+TM->>Tool : "Execute(callerId, convertedParams)"
+Tool->>Exec : "Delegate to underlying service"
 Exec-->>Tool : "Result"
 Tool-->>TM : "ToolResult"
-TM->>TM : "Record to memory"
+TM->>TM : "Record execution to memory"
 TM-->>AI : "ToolResult"
-else Deny
-TM-->>AI : "ToolResult.Failed(...)"
-end
 ```
 
 **Diagram sources**
-- [ToolManager.cs:226-282](file://src/SiliconLife.Core/Tools/ToolManager.cs#L226-L282)
-- [ToolManager.cs:328-375](file://src/SiliconLife.Core/Tools/ToolManager.cs#L328-L375)
-- [ITool.cs:45-51](file://src/SiliconLife.Core/Tools/ITool.cs#L45-L51)
+- [ToolManager.cs:245-289](file://src/SiliconLife.Core/Tools/ToolManager.cs#L245-L289)
+- [ToolManager.cs:321-355](file://src/SiliconLife.Core/Tools/ToolManager.cs#L321-L355)
+- [ToolManager.cs:527-593](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L593)
+- [ToolResult.cs:19-58](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L58)
+
+**Section sources**
+- [ToolManager.cs:245-289](file://src/SiliconLife.Core/Tools/ToolManager.cs#L245-L289)
+- [ToolManager.cs:321-355](file://src/SiliconLife.Core/Tools/ToolManager.cs#L321-L355)
+- [ToolManager.cs:527-593](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L593)
+- [ToolResult.cs:19-58](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L58)
 
 ## Detailed Component Analysis
 
 ### ITool Interface
-Defines:
-- Name: unique tool identifier used as function name.
-- Description: human-readable tool purpose.
-- GetDisplayName(language): localized display name.
-- GetParameterSchema(): JSON Schema describing parameters.
-- Execute(callerId, parameters): performs the action and returns ToolResult.
+- Purpose: Define a tool’s identity, localization, parameter schema, and execution contract.
+- Execution: Receives callerId and a Dictionary of parameters; returns ToolResult.
+- Parameter schema: Top-level object schema describing action enums and required fields.
 
 Implementation pattern:
-- Tools encapsulate domain logic and optional resource access via executors.
-- Parameter schema must be a top-level object with properties and required fields.
+- Provide Name and Description
+- Localize display name via GetDisplayName
+- Build a JSON Schema describing parameters and required fields
+- Implement Execute with validation and delegation
 
 **Section sources**
 - [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
 
 ### ToolManager
-Responsibilities:
-- Registration: RegisterTool(ITool).
-- Discovery: ScanAssembly, ScanAssemblyAll, ScanAllPluginAssemblies, ScanAllPluginAssembliesAll.
-- Definitions: GetToolDefinitions() for AI.
-- Invocation: ExecuteTool(name, args, being) with parameter conversion and memory recording.
-- Utilities: GetTool, HasTool, GetToolNames.
+- Registration:
+  - RegisterTool adds an ITool and captures scenario flags, declared actions, and chat-only markers.
+  - ScanAssembly scans a single assembly; ScanAllPluginAssemblies scans all loaded plugins.
+  - ScanAssemblyAll and ScanAllPluginAssembliesAll bypass manager-only filtering for curators.
+- Definition retrieval:
+  - GetToolDefinitions returns tool metadata with parameter schemas.
+  - Overloads filter by scenario, specific tool names, and per-being action permissions.
+- Execution:
+  - ExecuteTool validates presence, converts parameters, enforces action permissions (including merged global+project), delegates to tool, records memory, and wraps exceptions.
+- Permission filtering:
+  - FilterActionEnum removes disabled actions from the “action” enum in the schema.
+  - IsActionAllowed checks effective permissions at runtime.
+- Memory logging:
+  - Records successes and failures to the being’s memory for auditability.
 
-Discovery rules:
-- Filters by ITool implementers, non-abstract, parameterless constructor.
-- With curatorOnly=true, only tools with [SiliconManagerOnly] are included.
-- Plugin scanning uses ServiceLocator to resolve PluginLoader.
-
-Execution pipeline:
-- Validates tool existence.
-- Converts JsonElement values to native types.
-- Executes tool and records success/failure to memory.
-
-**Section sources**
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-
-### ToolDefinition, ToolCall, ToolResult
-- ToolDefinition: Name, Description, Parameters (JSON Schema).
-- ToolCall: Id, Name, Arguments (Dictionary).
-- ToolResult: Success, Message, Data; factory methods Successful and Failed.
-
-These types standardize tool metadata, invocation, and outcomes.
-
-**Section sources**
-- [ToolDefinition.cs:20-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L47)
-- [ToolCall.cs:19-36](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L36)
-- [ToolResult.cs:19-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L59)
-
-### Built-in Tools Reference
-
-#### ChatTool
-- Purpose: Inter-being/group messaging and acknowledging unread messages.
-- Actions: send, mark_read.
-- Parameters: action, chat_type ("single"|"group"), target_id (GUID), message (optional for mark_read).
-- Execution: Uses ChatSystem and IMManager for persistence and real-time delivery.
-
-**Section sources**
-- [ChatTool.cs:25-227](file://src/SiliconLife.Common/Tools/ChatTool.cs#L25-L227)
-- [tools-reference.md:69-93](file://docs/en/tools-reference.md#L69-L93)
-
-#### KnowledgeTool
-- Purpose: Knowledge graph operations (triples: subject-predicate-object).
-- Actions: add, query, update, delete, search, get_path, validate, stats.
-- Parameters: action plus subject/predicate/object, entry_id, search_term, start_entity/end_entity, max_depth/confidence/source/category/tags/max_results.
-- Execution: Delegates to IKnowledgeNetwork; returns structured results.
-
-**Section sources**
-- [KnowledgeTool.cs:26-461](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L26-L461)
-- [tools-reference.md:268-294](file://docs/en/tools-reference.md#L268-L294)
-
-#### ProjectTool
-- Purpose: Project workspace management (curator-only).
-- Actions: create, archive, restore, destroy, list, get, assign, remove, update, list-workflow-templates.
-- Parameters: action plus name/description/project_id/being_id/include_archived/workflow_template.
-- Execution: Requires Silicon Curator; uses IProjectManager and WorkflowEngine.
-
-**Section sources**
-- [ProjectTool.cs:26-398](file://src/SiliconLife.Common/Tools/ProjectTool.cs#L26-L398)
-- [tools-reference.md:403-424](file://docs/en/tools-reference.md#L403-L424)
-
-#### TaskTool
-- Purpose: Personal task management for silicon beings.
-- Actions: create, list, get, complete, fail, cancel, delete, update_priority, add_dependency, stats.
-- Parameters: action plus title/description/priority/task_id/status/dependency_id/error.
-- Execution: Uses SiliconBeingBase.TaskSystem; enforces state transitions and priority updates.
-
-**Section sources**
-- [TaskTool.cs:24-423](file://src/SiliconLife.Common/Tools/TaskTool.cs#L24-L423)
-- [tools-reference.md:501-523](file://docs/en/tools-reference.md#L501-L523)
-
-#### WorkNoteTool
-- Purpose: Personal work notes (pages, summaries, keywords).
-- Actions: create, read, update, delete, list, directory, search.
-- Parameters: action plus page_number/note_id/summary/content/keywords/keyword/max_results.
-- Execution: Uses WorkNoteSystem; supports GUID or page-number access.
-
-**Section sources**
-- [WorkNoteTool.cs:24-375](file://src/SiliconLife.Common/Tools/WorkNoteTool.cs#L24-L375)
-- [tools-reference.md:612-636](file://docs/en/tools-reference.md#L612-L636)
-
-#### SystemTool
-- Purpose: Host OS/system information and resource usage.
-- Actions: list_processes, find_process, get_env, get_env_all, system_info, resource_usage.
-- Execution: Uses CommandLineExecutor and OS-specific probes; includes wildcard process matching.
-
-**Section sources**
-- [SystemTool.cs:25-401](file://src/SiliconLife.Common/Tools/SystemTool.cs#L25-L401)
-- [tools-reference.md:480-498](file://docs/en/tools-reference.md#L480-L498)
-
-### Tool Security Model and Permission Requirements
-- Curator-only tools: marked with [SiliconManagerOnly]; accessible only to Silicon Curator beings.
-- Permission chain: IsCurator → UserFrequencyCache → GlobalACL → IPermissionCallback → IPermissionAskHandler.
-- Execution context: callerId passed to Execute; tools may require additional permissions (e.g., disk, network).
-- Memory recording: ToolManager records execution outcomes to the being’s memory for auditability.
-
-**Section sources**
-- [ProjectTool.cs:25-26](file://src/SiliconLife.Common/Tools/ProjectTool.cs#L25-L26)
-- [tools-reference.md:709-718](file://docs/en/tools-reference.md#L709-L718)
-- [ToolManager.cs:377-428](file://src/SiliconLife.Core/Tools/ToolManager.cs#L377-L428)
-
-### Tool Lifecycle Management
-- Registration: RegisterTool; reflection-based discovery via ScanAssembly/ScanAllPluginAssemblies.
-- Definition export: GetToolDefinitions for AI function specs.
-- Invocation: ExecuteTool with parameter conversion and memory recording.
-- Discovery modes: Curator vs. non-curator; “scan all” variants for full access.
-
-**Section sources**
-- [ToolManager.cs:58-187](file://src/SiliconLife.Core/Tools/ToolManager.cs#L58-L187)
-- [ToolManager.cs:226-236](file://src/SiliconLife.Core/Tools/ToolManager.cs#L226-L236)
-
-### Creating Custom Tools
-Steps:
-1. Implement ITool with Name, Description, GetDisplayName, GetParameterSchema, Execute.
-2. Place tool in shared or version-specific tools directory; ToolManager auto-discovers via reflection.
-3. Optionally mark with [SiliconManagerOnly] for curator-only access.
-4. Integrate with executors or services via ServiceLocator.
-
-Best practices:
-- Validate parameters early; return ToolResult.Failed with clear messages.
-- Handle exceptions and return ToolResult.Failed gracefully.
-- Keep parameter schemas precise and localized.
-
-**Section sources**
-- [tools-reference.md:719-787](file://docs/en/tools-reference.md#L719-L787)
-- [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
-
-### Integrating External APIs
-Patterns:
-- Use executors for network/file/system operations.
-- Wrap external SDKs behind Tool implementations.
-- Apply permission checks before outbound calls.
-- Return structured ToolResult.Data for downstream consumption.
-
-**Section sources**
-- [SystemTool.cs:78-97](file://src/SiliconLife.Common/Tools/SystemTool.cs#L78-L97)
-- [KnowledgeTool.cs:167-201](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L167-L201)
-
-## Dependency Analysis
 ```mermaid
 classDiagram
-class ITool {
-+string Name
-+string Description
-+string GetDisplayName(language)
-+Dictionary~string,object~ GetParameterSchema()
-+ToolResult Execute(callerId, parameters)
-}
 class ToolManager {
--Dictionary~string,ITool~ _tools
++int ToolCount
 +RegisterTool(tool)
 +ScanAssembly(assembly) int
 +ScanAssemblyAll(assembly) int
 +ScanAllPluginAssemblies() int
++ScanAllPluginAssembliesAll() int
 +GetToolDefinitions() ToolDefinition[]
-+ExecuteTool(name, parameters, being) ToolResult
++GetToolDefinitions(requiredToolNames) ToolDefinition[]
++GetToolDefinitions(scenario) ToolDefinition[]
++GetToolDefinitions(scenario, beingId, permissions) ToolDefinition[]
++ExecuteTool(name, parameters, being, projectId) ToolResult
++IsActionAllowed(toolName, actionName, permissions) bool
++GetDeclaredActions(toolName) string[]
++GetAllDeclaredActions() Dictionary~string,string[]~
++IsChatOnlyTool(toolName) bool
++GetTool(name) ITool?
++HasTool(name) bool
++GetToolNames() string[]
 }
-class ToolDefinition {
+class ITool {
 +string Name
 +string Description
-+Dictionary~string,object~ Parameters
++GetDisplayName(language) string
++GetParameterSchema() Dictionary~string,object~
++Execute(callerId, parameters) ToolResult
 }
-class ToolCall {
-+string Id
-+string Name
-+Dictionary~string,object~ Arguments
-}
-class ToolResult {
-+bool Success
-+string Message
-+object Data
-+Successful(message, data) ToolResult
-+Failed(message) ToolResult
-}
-class SiliconManagerOnlyAttribute
-ITool <|.. ChatTool
-ITool <|.. KnowledgeTool
-ITool <|.. ProjectTool
-ITool <|.. TaskTool
-ITool <|.. WorkNoteTool
-ITool <|.. SystemTool
 ToolManager --> ITool : "manages"
-ToolManager --> ToolDefinition : "produces"
-ToolManager --> ToolResult : "consumes"
-ToolManager --> ToolCall : "invokes"
-ProjectTool ..> SiliconManagerOnlyAttribute : "marked"
 ```
 
 **Diagram sources**
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolManager.cs:245-504](file://src/SiliconLife.Core/Tools/ToolManager.cs#L245-L504)
+- [ToolManager.cs:527-740](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L740)
 - [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [ToolDefinition.cs:20-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L20-L47)
-- [ToolCall.cs:19-36](file://src/SiliconLife.Core/Tools/ToolCall.cs#L19-L36)
-- [ToolResult.cs:19-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L19-L59)
-- [SiliconManagerOnlyAttribute.cs:20-24](file://src/SiliconLife.Core/Tools/SiliconManagerOnlyAttribute.cs#L20-L24)
-- [ChatTool.cs:25](file://src/SiliconLife.Common/Tools/ChatTool.cs#L25)
-- [KnowledgeTool.cs:26](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L26)
-- [ProjectTool.cs:26](file://src/SiliconLife.Common/Tools/ProjectTool.cs#L26)
-- [TaskTool.cs:24](file://src/SiliconLife.Common/Tools/TaskTool.cs#L24)
-- [WorkNoteTool.cs:24](file://src/SiliconLife.Common/Tools/WorkNoteTool.cs#L24)
-- [SystemTool.cs:25](file://src/SiliconLife.Common/Tools/SystemTool.cs#L25)
 
 **Section sources**
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolManager.cs:245-504](file://src/SiliconLife.Core/Tools/ToolManager.cs#L245-L504)
+- [ToolManager.cs:527-740](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L740)
+
+### ToolActionAttribute and ToolScenarioAttribute
+- ToolActionAttribute: Declares allowable actions for a tool; enables per-being action permission filtering and runtime enforcement.
+- ToolScenarioAttribute: Flags tools with applicable scenarios; influences definition filtering by scenario.
+
+```mermaid
+classDiagram
+class ToolActionAttribute {
++string[] Actions
+}
+class ToolScenarioAttribute {
++ToolScenarioFlag Scenarios
+}
+class ToolScenarioFlag {
+}
+ToolActionAttribute <.. ToolManager : "reads"
+ToolScenarioAttribute <.. ToolManager : "reads"
+ToolScenarioFlag <.. ToolScenarioAttribute
+```
+
+**Diagram sources**
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
+
+**Section sources**
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
+
+### Built-in Tools
+
+#### ChatTool
+- Purpose: Inter-beings messaging and acknowledgment.
+- Actions: send, mark_read
+- Scenarios: Chat
+- Attributes: ToolAction, ToolScenario(Chat), ChatOnly
+- Execution:
+  - Validates chat_type and target_id
+  - For send: persists message and pushes via IMManager
+  - For mark_read: marks pending messages as read
+
+```mermaid
+flowchart TD
+Start(["Execute ChatTool"]) --> CheckAction["Read 'action'"]
+CheckAction --> |send| Send["Validate 'message' and 'chat_type'/'target_id'"]
+Send --> Persist["Persist message via ChatSystem"]
+Persist --> Notify["Notify via IMManager"]
+Notify --> Done(["Success"])
+CheckAction --> |mark_read| Mark["Find pending messages from target"]
+Mark --> MarkDone["Mark messages as read"]
+MarkDone --> Done
+```
+
+**Diagram sources**
+- [ChatTool.cs:80-134](file://src/SiliconLife.Common/Tools/ChatTool.cs#L80-L134)
+- [ChatTool.cs:139-188](file://src/SiliconLife.Common/Tools/ChatTool.cs#L139-L188)
+- [ChatTool.cs:194-233](file://src/SiliconLife.Common/Tools/ChatTool.cs#L194-L233)
+
+**Section sources**
+- [ChatTool.cs:25-27](file://src/SiliconLife.Common/Tools/ChatTool.cs#L25-L27)
+- [ChatTool.cs:80-134](file://src/SiliconLife.Common/Tools/ChatTool.cs#L80-L134)
+- [ChatTool.cs:139-188](file://src/SiliconLife.Common/Tools/ChatTool.cs#L139-L188)
+- [ChatTool.cs:194-233](file://src/SiliconLife.Common/Tools/ChatTool.cs#L194-L233)
+
+#### ConfigTool
+- Purpose: Curator-only configuration reader.
+- Actions: get_all, get_group, get_field, get_enum_values
+- Scenarios: Chat, Task, Timer
+- Attributes: ToolAction, SiliconManagerOnly, ToolScenario
+- Execution:
+  - Reflects over Config.Instance.Data to enumerate groups and fields
+  - Respects [ConfigIgnore] and returns formatted output
+
+**Section sources**
+- [ConfigTool.cs:26-28](file://src/SiliconLife.Common/Tools/ConfigTool.cs#L26-L28)
+- [ConfigTool.cs:81-100](file://src/SiliconLife.Common/Tools/ConfigTool.cs#L81-L100)
+- [ConfigTool.cs:102-206](file://src/SiliconLife.Common/Tools/ConfigTool.cs#L102-L206)
+
+#### DiskTool
+- Purpose: File and directory operations via DiskExecutor.
+- Actions: read_file, write_file, list_directory, delete_file, create_directory, exists, get_file_info, count_lines, read_lines, clear_file, replace_lines, replace_text, replace_text_all, list_drives, search_files, search_content
+- Scenarios: Chat, Task, Timer
+- Attributes: ToolAction, ToolScenario
+- Execution:
+  - Validates required parameters and file types
+  - Delegates to DiskExecutor for IO operations
+  - Truncates long outputs for safety
+
+**Section sources**
+- [DiskTool.cs:25-26](file://src/SiliconLife.Common/Tools/DiskTool.cs#L25-L26)
+- [DiskTool.cs:128-383](file://src/SiliconLife.Common/Tools/DiskTool.cs#L128-L383)
+- [DiskTool.cs:385-423](file://src/SiliconLife.Common/Tools/DiskTool.cs#L385-L423)
+- [DiskTool.cs:425-472](file://src/SiliconLife.Common/Tools/DiskTool.cs#L425-L472)
+
+#### ExecuteCodeTool
+- Purpose: Compile and execute C# code with security scanning (curator-only).
+- Actions: run_script
+- Scenarios: Chat, Task, Timer
+- Attributes: ToolAction, SiliconManagerOnly, ToolScenario
+- Execution:
+  - Wraps user code into a class with an Execute method
+  - Compiles via DynamicCompilationExecutor and SecurityScanner
+  - Executes with timeout and returns output or errors
+
+**Section sources**
+- [ExecuteCodeTool.cs:27-29](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs#L27-L29)
+- [ExecuteCodeTool.cs:83-97](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs#L83-L97)
+- [ExecuteCodeTool.cs:99-203](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs#L99-L203)
+
+#### KnowledgeTool
+- Purpose: Knowledge graph operations (triples, queries, updates, validations).
+- Actions: add, query, update, delete, search, get_path, get_neighbors, get_degree, degree_distribution, traverse, has_cycle, validate, stats
+- Scenarios: Chat, Task, Timer
+- Attributes: ToolAction, ToolScenario
+- Execution:
+  - Uses ServiceLocator to obtain IKnowledgeNetwork
+  - Provides rich parameterization for graph operations
+  - Returns structured results with counts and metadata
+
+**Section sources**
+- [KnowledgeTool.cs:25-26](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L25-L26)
+- [KnowledgeTool.cs:193-232](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L193-L232)
+- [KnowledgeTool.cs:237-272](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L237-L272)
+- [KnowledgeTool.cs:277-302](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L277-L302)
+
+### Additional Built-in Tools (Overview)
+The repository includes additional built-in tools such as DatabaseTool, LogTool, MemoryTool, NetworkTool, PermissionTool, ProjectTool, TaskTool, TimerTool, WorkNoteTool, and others. They follow the same ITool contract and are discoverable via ToolManager assembly scanning. Their parameter schemas and execution patterns mirror the documented tools above.
+
+[No sources needed since this section provides an overview without analyzing specific files]
+
+## Dependency Analysis
+- ToolManager depends on:
+  - ITool implementations for execution
+  - ToolActionAttribute and ToolScenarioAttribute for filtering
+  - ServiceLocator for runtime services (e.g., ChatSystem, IKnowledgeNetwork)
+  - Executors/services for delegated operations (e.g., DiskExecutor)
+- Built-in tools depend on:
+  - ServiceLocator for runtime services
+  - Executors for IO and computation
+  - Core abstractions for logging and configuration
+
+```mermaid
+graph LR
+TM["ToolManager.cs"] --> ITool["ITool.cs"]
+TM --> TAA["ToolActionAttribute.cs"]
+TM --> TSA["ToolScenarioAttribute.cs"]
+TM --> SL["ServiceLocator.cs"]
+CT["ChatTool.cs"] --> SL
+CFG["ConfigTool.cs"] --> SL
+DT["DiskTool.cs"] --> SL
+ECT["ExecuteCodeTool.cs"] --> SL
+KT["KnowledgeTool.cs"] --> SL
+```
+
+**Diagram sources**
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ToolActionAttribute.cs:30-47](file://src/SiliconLife.Core/Tools/ToolActionAttribute.cs#L30-L47)
+- [ToolScenarioAttribute.cs:16-37](file://src/SiliconLife.Core/Tools/ToolScenarioAttribute.cs#L16-L37)
+- [ServiceLocator.cs:160-189](file://src/SiliconLife.Core/ServiceLocator.cs#L160-L189)
+- [ChatTool.cs:82-86](file://src/SiliconLife.Common/Tools/ChatTool.cs#L82-L86)
+- [ConfigTool.cs:86-88](file://src/SiliconLife.Common/Tools/ConfigTool.cs#L86-L88)
+- [DiskTool.cs:175-184](file://src/SiliconLife.Common/Tools/DiskTool.cs#L175-L184)
+- [ExecuteCodeTool.cs:165-176](file://src/SiliconLife.Common/Tools/ExecuteCodeTool.cs#L165-L176)
+- [KnowledgeTool.cs:48-53](file://src/SiliconLife.Common/Tools/KnowledgeTool.cs#L48-L53)
+
+**Section sources**
+- [ToolManager.cs:25-134](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L134)
+- [ServiceLocator.cs:160-189](file://src/SiliconLife.Core/ServiceLocator.cs#L160-L189)
 
 ## Performance Considerations
-- Parameter conversion: ToolManager converts JsonElement values to native types; avoid excessive nested arrays/objects in parameters.
-- Reflection scanning: Discovery scans assemblies and plugins; cache results and avoid repeated scans.
-- Memory recording: Execution logs are written to being’s memory; batch or throttle frequent writes.
-- Executions: Tools using executors (e.g., SystemTool) should enforce timeouts and OS-specific limits.
-- Concurrency: ToolManager uses locks around registry access; keep Execute fast and non-blocking.
+- Parameter conversion: ToolManager converts JsonElement values to native types to avoid serialization overhead during tool execution.
+- Output truncation: DiskTool truncates long file contents to prevent excessive memory usage and response sizes.
+- Timeout control: ExecuteCodeTool enforces a configurable timeout to bound execution time.
+- Memory logging: Recording tool executions to memory is lightweight but should be considered in high-throughput scenarios.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
 Common issues and resolutions:
-- Tool not found: Verify tool name and registration; check curator-only filtering.
-- Parameter errors: Ensure required fields per tool schema; validate GUIDs and enums.
-- Permission denied: Confirm Silicon Curator status or required permissions (e.g., disk, network).
-- Execution failures: Inspect ToolResult.Message and ToolManager logs; check executor outputs.
-- Memory recording failures: Logs warn on write failures; verify memory subsystem health.
+- Tool not found: ToolManager logs warnings when a tool name is missing; verify registration and spelling.
+- Action denied: If all declared actions are disabled for a being, ToolManager denies execution; adjust ToolActionPermissionConfig.
+- Invalid parameters: Tools validate required fields and types; ensure parameters match the tool’s JSON Schema.
+- Execution failures: ToolManager catches exceptions and records errors to memory; inspect ToolResult messages and logs.
 
 **Section sources**
-- [ToolManager.cs:255-282](file://src/SiliconLife.Core/Tools/ToolManager.cs#L255-L282)
-- [ToolManager.cs:377-428](file://src/SiliconLife.Core/Tools/ToolManager.cs#L377-L428)
-- [SystemTool.cs:78-97](file://src/SiliconLife.Common/Tools/SystemTool.cs#L78-L97)
+- [ToolManager.cs:537-541](file://src/SiliconLife.Core/Tools/ToolManager.cs#L537-L541)
+- [ToolManager.cs:554-569](file://src/SiliconLife.Core/Tools/ToolManager.cs#L554-L569)
+- [ToolManager.cs:584-592](file://src/SiliconLife.Core/Tools/ToolManager.cs#L584-L592)
 
 ## Conclusion
-The Tools System provides a robust, extensible framework for silicon beings to interact with external resources safely and efficiently. Through a standardized ITool contract, reflection-based discovery, curated permission chains, and structured results, it balances flexibility with security. Built-in tools demonstrate practical integrations, while documentation and best practices enable safe extension and customization.
-
-[No sources needed since this section summarizes without analyzing specific files]
-
-## Appendices
-
-### Built-in Tools Quick Reference
-- ChatTool: send, mark_read
-- KnowledgeTool: add, query, update, delete, search, get_path, validate, stats
-- ProjectTool: create, archive, restore, destroy, list, get, assign, remove, update, list-workflow-templates
-- TaskTool: create, list, get, complete, fail, cancel, delete, update_priority, add_dependency, stats
-- WorkNoteTool: create, read, update, delete, list, directory, search
-- SystemTool: list_processes, find_process, get_env, get_env_all, system_info, resource_usage
-
-**Section sources**
-- [tools-reference.md:268-636](file://docs/en/tools-reference.md#L268-L636)
+The Tools System offers a robust, extensible framework for silicon beings to interact with capabilities safely and efficiently. Through ITool, ToolManager, and attribute-driven permissioning, it balances flexibility with security, enabling scenario-aware tool exposure and granular action controls. Built-in tools demonstrate practical patterns for IO, configuration, code execution, and knowledge graph operations, while the architecture supports easy extension with custom tools.

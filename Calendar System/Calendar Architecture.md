@@ -3,15 +3,14 @@
 <cite>
 **Referenced Files in This Document**
 - [CalendarBase.cs](file://src/SiliconLife.Common/Calendar/CalendarBase.cs)
-- [CalendarTimerResolvers.cs](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs)
 - [GregorianCalendar.cs](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs)
 - [ChineseHistoricalCalendar.cs](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs)
-- [ChineseHistoricalEraDatabase.cs](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalEraDatabase.cs)
-- [BuddhistCalendar.cs](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs)
-- [IslamicCalendar.cs](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs)
+- [ChineseHistoricalLocalizationBase.cs](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalLocalizationBase.cs)
+- [CalendarTimerResolvers.cs](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs)
+- [TimerController.cs](file://src/SiliconLife.App/Web/Controllers/TimerController.cs)
+- [TimerViewModel.cs](file://src/SiliconLife.App/Web/Models/TimerViewModel.cs)
 - [DefaultLocalizationBase.cs](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs)
-- [LocalizationManager.cs](file://src/SiliconLife.Core/Localization/LocalizationManager.cs)
-- [IncompleteDate.cs](file://src/SiliconLife.Core/Time/IncompleteDate.cs)
+- [ZhCN.cs](file://src/SiliconLife.Common/Localization/ZhCN.cs)
 </cite>
 
 ## Table of Contents
@@ -26,368 +25,319 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the Calendar System architecture, focusing on the abstract CalendarBase design, inheritance patterns, and shared interface contracts. It documents the timer resolution system for calendar-based scheduling, date parsing utilities, and incomplete date handling mechanisms. It also describes the extensibility framework for adding new calendar types and integrates the localization framework so calendars adapt to different cultural contexts.
+This document explains the calendar architecture used in the project, focusing on the CalendarBase abstract class design, the calendar registry system, and the component-based calendar model. It also covers how calendars integrate with the localization framework to present calendar names and component values in multiple languages, and how to implement and register custom calendars.
 
 ## Project Structure
-The calendar system is primarily located under the Common library’s Calendar namespace and leverages the Localization framework for cultural adaptation. Supporting types for scheduling and partial date handling live in the Core library.
+The calendar system spans three main areas:
+- Calendar core abstractions and implementations
+- Timer integration for scheduling and triggering
+- Localization support for calendar names and component values
 
 ```mermaid
 graph TB
-subgraph "SiliconLife.Common"
+subgraph "Calendar Core"
 CB["CalendarBase.cs"]
-GCal["GregorianCalendar.cs"]
-BCal["BuddhistCalendar.cs"]
-ICal["IslamicCalendar.cs"]
-CHCal["ChineseHistoricalCalendar.cs"]
-CHDb["ChineseHistoricalEraDatabase.cs"]
+GC["GregorianCalendar.cs"]
+CHC["ChineseHistoricalCalendar.cs"]
+CHR["ChineseHistoricalLocalizationBase.cs"]
+end
+subgraph "Timer Integration"
 CTR["CalendarTimerResolvers.cs"]
+TC["TimerController.cs"]
+TVM["TimerViewModel.cs"]
+end
+subgraph "Localization"
 DLoc["DefaultLocalizationBase.cs"]
+ZHCN["ZhCN.cs"]
 end
-subgraph "SiliconLife.Core"
-LocMgr["LocalizationManager.cs"]
-Incomp["IncompleteDate.cs"]
-end
-CB --> GCal
-CB --> BCal
-CB --> ICal
-CB --> CHCal
-CHCal --> CHDb
+CB --> GC
+CB --> CHC
+CHC --> CHR
 CTR --> CB
-CTR --> LocMgr
+TC --> CB
 CB --> DLoc
-DLoc --> LocMgr
-Incomp -. "used by scheduling" .-> CTR
+DLoc --> ZHCN
 ```
 
 **Diagram sources**
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
 - [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
-- [BuddhistCalendar.cs:22-100](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L22-L100)
-- [IslamicCalendar.cs:22-138](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L22-L138)
 - [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
-- [ChineseHistoricalEraDatabase.cs:43-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalEraDatabase.cs#L43-L800)
+- [ChineseHistoricalLocalizationBase.cs:28-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalLocalizationBase.cs#L28-L800)
 - [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [TimerViewModel.cs:23-38](file://src/SiliconLife.App/Web/Models/TimerViewModel.cs#L23-L38)
 - [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
-- [LocalizationManager.cs:19-132](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L19-L132)
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
-
-**Section sources**
-- [CalendarBase.cs:1-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L1-L141)
-- [CalendarTimerResolvers.cs:1-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L1-L177)
-- [IncompleteDate.cs:1-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L1-L269)
-
-## Core Components
-- CalendarBase: Defines the contract for calendar implementations, including component identification, conversion from DateTime, parsing/localization, and a registry builder.
-- Concrete calendars: Gregorian, Buddhist, Islamic, and Chinese Historical calendars implement CalendarBase and localize via DefaultLocalizationBase.
-- CalendarTimerResolvers: Bridges calendar logic with the TimerSystem by providing resolvers, converters, and pending checks using CalendarBase.FromDateTime generically.
-- Localization framework: DefaultLocalizationBase supplies localized strings for calendar components and dates; LocalizationManager manages localization instances.
-- IncompleteDate: Represents partial date/time ranges and supports expansion and comparison for flexible scheduling.
+- [ZhCN.cs:22-200](file://src/SiliconLife.Common/Localization/ZhCN.cs#L22-L200)
 
 **Section sources**
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
 - [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
-- [BuddhistCalendar.cs:22-100](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L22-L100)
-- [IslamicCalendar.cs:22-138](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L22-L138)
 - [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
+- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [TimerViewModel.cs:23-38](file://src/SiliconLife.App/Web/Models/TimerViewModel.cs#L23-L38)
 - [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
-- [LocalizationManager.cs:19-132](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L19-L132)
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
+- [ZhCN.cs:22-200](file://src/SiliconLife.Common/Localization/ZhCN.cs#L22-L200)
+
+## Core Components
+- CalendarBase: Defines the contract for calendar systems, including identifiers, component metadata, conversion methods, parsing/formatting, and localization hooks. It also provides a registry builder and a localization provider accessor.
+- Concrete calendars: Implement CalendarBase to define their own component sets, conversion logic, and localized formatting.
+- Timer integration: CalendarTimerResolvers bridges the TimerSystem with CalendarBase, enabling calendar-aware scheduling and resolution.
+- Localization: DefaultLocalizationBase and language-specific implementations supply localized strings for calendar names and component values.
+
+Key responsibilities:
+- CalendarBase: Declares CalendarId, CalendarName, GetComponents, FromDateTime, TryGetComponentValueLocalization, Format, Parse, Localize, BuildCalendarRegistry, and GetLocalization.
+- GregorianCalendar: Demonstrates a standard solar calendar with year, month, day, hour, minute, second, weekday components and localized formatting.
+- ChineseHistoricalCalendar: Extends the component model to include dynasty and era, integrates with a historical era database, and localizes components accordingly.
+- CalendarTimerResolvers: Provides resolvers and converters that use CalendarBase.FromDateTime generically, with special handling for an “interval” calendar.
+- TimerController: Consumes the registry to render calendar names and localized descriptions for timers.
+- DefaultLocalizationBase and ZhCN: Supply localized strings for calendar names and component labels.
+
+**Section sources**
+- [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
+- [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
+- [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
+- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
+- [ZhCN.cs:22-200](file://src/SiliconLife.Common/Localization/ZhCN.cs#L22-L200)
 
 ## Architecture Overview
-The calendar system follows a plugin-like architecture:
-- CalendarBase defines a common interface and a static registry builder that instantiates and registers calendars.
-- Calendar implementations depend on DefaultLocalizationBase for localized labels and values.
-- CalendarTimerResolvers consumes the registry to resolve next occurrences and convert dates for scheduling.
-- IncompleteDate supports flexible date matching and range computation for scheduling and filtering.
+The calendar architecture centers on CalendarBase and a registry-driven discovery mechanism. Calendars are instantiated with a localization provider and registered statically. TimerSystem delegates use CalendarTimerResolvers to compute next occurrences and convert between date/time and calendar components. UI and controllers consume the registry to present localized calendar names and descriptions.
 
 ```mermaid
 classDiagram
 class CalendarBase {
 +string CalendarId
 +string CalendarName
-+Dictionary~string,string~ GetComponents()
-+Dictionary~string,int~ FromDateTime(DateTime)
-+bool TryGetComponentValueLocalization(string,int,out string)
-+string Format(Dictionary~string,int~)
-+Dictionary~string,int~ Parse(string)
-+string Localize(Dictionary~string,int~)
-+static Dictionary~string,CalendarBase~ BuildCalendarRegistry()
-+static DefaultLocalizationBase GetLocalization()
++GetComponents() Dictionary~string,string~
++FromDateTime(dateTime) Dictionary~string,int~
++TryGetComponentValueLocalization(id,value,out result) bool
++Format(components) string
++Parse(value) Dictionary~string,int~
++Localize(components) string
++BuildCalendarRegistry() Dictionary~string,CalendarBase~
++GetLocalization() DefaultLocalizationBase
 }
-class GregorianCalendar
-class BuddhistCalendar
-class IslamicCalendar
-class ChineseHistoricalCalendar
-class DefaultLocalizationBase
-class LocalizationManager
-class CalendarTimerResolvers {
-+CreateResolver(Func~Dictionary~string,CalendarBase~~)
-+CreateConverter(Func~Dictionary~string,CalendarBase~~)
-+CreatePendingChecker()
+class GregorianCalendar {
++CalendarId
++CalendarName
++GetComponents()
++FromDateTime(dateTime)
++TryGetComponentValueLocalization(id,value,out result)
++Format(components)
++Parse(value)
++Localize(components)
 }
-class IncompleteDate
+class ChineseHistoricalCalendar {
++CalendarId
++CalendarName
++GetComponents()
++FromDateTime(dateTime)
++TryGetComponentValueLocalization(id,value,out result)
++Format(components)
++Parse(value)
++Localize(components)
+}
 CalendarBase <|-- GregorianCalendar
-CalendarBase <|-- BuddhistCalendar
-CalendarBase <|-- IslamicCalendar
 CalendarBase <|-- ChineseHistoricalCalendar
-GregorianCalendar --> DefaultLocalizationBase
-BuddhistCalendar --> DefaultLocalizationBase
-IslamicCalendar --> DefaultLocalizationBase
-ChineseHistoricalCalendar --> DefaultLocalizationBase
-CalendarTimerResolvers --> CalendarBase : "uses registry"
-CalendarTimerResolvers --> LocalizationManager : "via CalendarBase.GetLocalization()"
-IncompleteDate .. CalendarTimerResolvers : "used by scheduling"
 ```
 
 **Diagram sources**
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
 - [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
-- [BuddhistCalendar.cs:22-100](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L22-L100)
-- [IslamicCalendar.cs:22-138](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L22-L138)
 - [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
-- [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
-- [LocalizationManager.cs:19-132](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L19-L132)
-- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
 
 ## Detailed Component Analysis
 
 ### CalendarBase: Abstract Contract and Registry
-- Responsibilities:
-  - Define the calendar contract: identifiers, component mapping, conversions, parsing, localization, and formatting.
-  - Provide a static registry builder that instantiates and registers calendars.
-  - Provide a localization accessor that selects the appropriate DefaultLocalizationBase based on the configured language.
-- Extensibility:
-  - New calendars only need to implement the abstract members and be registered in the static builder.
-- Localization integration:
-  - Uses LocalizationManager and Config to select the current language and fetch a DefaultLocalizationBase instance.
+- Purpose: Define a uniform interface for calendar systems and provide a centralized registry builder.
+- Core members:
+  - CalendarId: Unique identifier for the calendar (e.g., “gregorian”, “chinese_historical”).
+  - CalendarName: Human-readable name localized via the localization provider.
+  - GetComponents(): Returns a dictionary mapping component IDs to localized component names.
+  - FromDateTime(dateTime): Converts a DateTime to a dictionary of component IDs to numeric values.
+  - TryGetComponentValueLocalization(id, value, out result): Retrieves localized names for component values when applicable.
+  - Format(components): Produces a formatted string representation of the date.
+  - Parse(value): Parses a string into component values.
+  - Localize(components): Produces a human-readable localized string for the date.
+  - BuildCalendarRegistry(): Registers all supported calendars and returns a lookup by CalendarId.
+  - GetLocalization(): Obtains the current DefaultLocalizationBase instance from the LocalizationManager.
 
-```mermaid
-sequenceDiagram
-participant App as "Caller"
-participant Base as "CalendarBase"
-participant LocMgr as "LocalizationManager"
-participant Cal as "Concrete Calendar"
-App->>Base : BuildCalendarRegistry()
-Base->>Base : GetLocalization()
-Base->>LocMgr : TryGetLocalization(language)
-LocMgr-->>Base : DefaultLocalizationBase
-Base->>Cal : new ConcreteCalendar(localization)
-Base-->>App : Dictionary<string, CalendarBase>
-```
-
-**Diagram sources**
-- [CalendarBase.cs:83-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L83-L141)
-- [LocalizationManager.cs:67-103](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L67-L103)
+Implementation highlights:
+- Registry construction enumerates all calendar types and registers them by CalendarId.
+- Localization retrieval selects the current language from configuration and falls back to a default if unavailable.
 
 **Section sources**
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
-- [LocalizationManager.cs:19-132](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L19-L132)
 
-### Gregorian Calendar Implementation
+### GregorianCalendar: Standard Solar Calendar Example
 - Components: year, month, day, hour, minute, second, weekday.
-- Localization: Uses DefaultLocalizationBase for component labels and localized formatting of year, month, day, and time units.
-- Parsing/Formatting: Supports standard ISO-like formats for date and datetime.
+- Localization: Uses DefaultLocalizationBase to fetch localized names for month, weekday, and formatted values for year/day/hour/minute/second.
+- Formatting: Outputs an ISO-like string including time components.
+- Parsing: Accepts date-only or date-time strings and converts to components.
 
-```mermaid
-classDiagram
-class GregorianCalendar {
--DefaultLocalizationBase _localization
-+string CalendarId
-+string CalendarName
-+Dictionary~string,string~ GetComponents()
-+Dictionary~string,int~ FromDateTime(DateTime)
-+bool TryGetComponentValueLocalization(...)
-+string Format(...)
-+Dictionary~string,int~ Parse(string)
-+string Localize(...)
-}
-GregorianCalendar --> DefaultLocalizationBase
-```
+Integration points:
+- CalendarId and CalendarName are provided by the localization provider.
+- Localize delegates to DefaultLocalizationBase for a full human-readable representation.
 
-**Diagram sources**
+**Section sources**
 - [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
 - [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
+- [ZhCN.cs:22-200](file://src/SiliconLife.Common/Localization/ZhCN.cs#L22-L200)
 
-**Section sources**
-- [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
+### ChineseHistoricalCalendar: Historical Dynasty and Era Calendar
+- Extended components: year, month, day, hour, minute, second, plus dynasty and era placeholders.
+- Localization: Uses DefaultLocalizationBase for month/day/time formatting and a separate ChineseHistoricalLocalizationBase for dynasty and era names.
+- Conversion: Bridges Gregorian dates to dynasty-era years using an internal era database and handles ROC/PRC modern periods.
+- Formatting and parsing: Emits a compact date string and parses date-only formats.
+- Localize: Constructs a readable string combining year, month name, and day name.
 
-### Chinese Historical Calendar
-- Purpose: Encodes Chinese dynastic and era names alongside Gregorian dates.
-- Features:
-  - Converts Gregorian dates to a “year within era” plus dynasty/era metadata.
-  - Supports ROC and PRC eras directly.
-  - Employs ChineseHistoricalEraDatabase for era start/end years and localized names.
-- Localization: Uses DefaultLocalizationBase and a specialized localization base for Chinese historical context.
-
-```mermaid
-classDiagram
-class ChineseHistoricalCalendar {
--ChineseHistoricalEraDatabase _eraDatabase
-+string CalendarId
-+string CalendarName
-+Dictionary~string,string~ GetComponents()
-+Dictionary~string,int~ FromDateTime(DateTime)
-+bool TryGetComponentValueLocalization(...)
-+string Format(...)
-+Dictionary~string,int~ Parse(string)
-+string Localize(...)
-}
-class ChineseHistoricalEraDatabase {
-+EraData GetEra(string,string)
-+EraData GetEraByGregorianDate(int,int,int)
-+string[] GetAllDynastyKeys()
-}
-ChineseHistoricalCalendar --> ChineseHistoricalEraDatabase
-```
-
-**Diagram sources**
-- [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
-- [ChineseHistoricalEraDatabase.cs:43-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalEraDatabase.cs#L43-L800)
+Design notes:
+- Components for dynasty and era are intentionally stored as metadata placeholders in this implementation, with localization deferred to higher layers or metadata.
+- Era determination leverages a lunar-year approximation for historical accuracy.
 
 **Section sources**
 - [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
-- [ChineseHistoricalEraDatabase.cs:43-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalEraDatabase.cs#L43-L800)
+- [ChineseHistoricalLocalizationBase.cs:28-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalLocalizationBase.cs#L28-L800)
 
-### Other Calendar Implementations
-- BuddhistCalendar: Adds a fixed offset to the Gregorian year and localizes accordingly.
-- IslamicCalendar: Implements tabular Hijri conversion via Julian Day Number calculations.
-
-**Section sources**
-- [BuddhistCalendar.cs:22-100](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L22-L100)
-- [IslamicCalendar.cs:22-138](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L22-L138)
-
-### Timer Resolution System
-- CalendarTimerResolvers bridges scheduling with calendar logic:
-  - Resolver: Given an anchor DateTime, calendar id, and condition map, finds the next occurrence by scanning days until conditions match via CalendarBase.FromDateTime.
-  - Converter: Converts a DateTime to calendar components using the registry.
-  - Pending checker: Standard logic to determine if a timer is eligible to trigger.
-  - Special-case interval calendar: Computes next occurrence directly from time-span conditions.
-
-```mermaid
-flowchart TD
-Start(["ResolveCalendar(anchor, calendar, conditions)"]) --> Init["Initialize candidate = anchor+1 day<br/>limit = anchor+400 days"]
-Init --> Loop{"candidate <= limit?"}
-Loop --> |Yes| Get["components = calendar.FromDateTime(candidate)"]
-Get --> Match{"MatchesDateConditions(components, conditions)?"}
-Match --> |Yes| AddTOD["return candidate.Date + TimeOfDay"]
-Match --> |No| Inc["candidate = candidate + 1 day"] --> Loop
-Loop --> |No| None["return null"]
-```
-
-**Diagram sources**
-- [CalendarTimerResolvers.cs:112-146](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L112-L146)
-
-**Section sources**
-- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
-
-### Date Parsing Utilities and Incomplete Date Handling
-- IncompleteDate represents partial date/time with nullable components. It supports:
-  - Matching a concrete DateTime against non-null components.
-  - Computing inclusive start/end ranges for unspecified components.
-  - Comparisons and ordering by expanding nulls to minimum values.
-  - Expansion to finer granularity for scheduling and UI rendering.
-- Integration with scheduling:
-  - Used by CalendarTimerResolvers to scan candidates and by UI/tooling to present flexible date selections.
-
-```mermaid
-flowchart TD
-A["Instantiate IncompleteDate(year, month?, day?, hour?, minute?, second?)"] --> B["Validate ranges"]
-B --> C{"Matches(target)?"}
-C --> |Yes| D["True if all non-null components equal"]
-C --> |No| E["False"]
-D --> F["GetRange(refMonth) -> (Start, End)"]
-E --> F
-F --> G["Expand(expandToSecond?) -> array of IncompleteDate"]
-```
-
-**Diagram sources**
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
-
-**Section sources**
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
-
-### Localization Framework Integration
-- DefaultLocalizationBase provides localized strings for calendar components and formatted dates.
-- CalendarBase.GetLocalization obtains the current DefaultLocalizationBase via LocalizationManager and Config.
-- Concrete calendars call localization methods to render human-readable strings and component labels.
+### CalendarTimerResolvers: Timer Integration Layer
+- Resolvers:
+  - CreateResolver: Builds a next-occurrence resolver that uses CalendarBase.FromDateTime for real calendars and direct computation for the “interval” calendar.
+  - CreateConverter: Converts DateTime to calendar components via CalendarBase.FromDateTime.
+  - CreatePendingChecker: Standard logic to determine if a timer is pending.
+- Resolution algorithm:
+  - For time-only conditions, compares against the time-of-day component.
+  - Otherwise iterates days until a match against calendar components is found, bounded by a safe limit.
+- Interval calendar:
+  - Computes next occurrence by adding a configured TimeSpan.
 
 ```mermaid
 sequenceDiagram
-participant Cal as "CalendarBase"
-participant LM as "LocalizationManager"
-participant L as "DefaultLocalizationBase"
-Cal->>LM : TryGetLocalization(language)
-LM-->>Cal : DefaultLocalizationBase
-Cal->>L : Get localized component names and formats
-Cal-->>Cal : Use L for Localize/Format/TryGetComponentValueLocalization
+participant TS as "TimerSystem"
+participant CR as "CalendarTimerResolvers"
+participant REG as "CalendarBase.BuildCalendarRegistry()"
+participant CAL as "CalendarBase"
+TS->>CR : CreateResolver(factory)
+CR->>REG : factory()
+REG-->>CR : registry
+TS->>CR : Resolve(anchor, calendarId, conditions)
+alt calendarId == "interval"
+CR-->>TS : ResolveInterval()
+else
+CR->>REG : registry.TryGetValue(calendarId)
+REG-->>CR : calendar
+CR->>CAL : FromDateTime(candidate)
+CAL-->>CR : components
+CR-->>TS : next occurrence or null
+end
 ```
 
 **Diagram sources**
-- [CalendarBase.cs:125-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L125-L141)
-- [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
-- [LocalizationManager.cs:67-103](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L67-L103)
+- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
+- [CalendarBase.cs:83-123](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L83-L123)
 
 **Section sources**
-- [CalendarBase.cs:125-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L125-L141)
+- [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
+- [CalendarBase.cs:83-123](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L83-L123)
+
+### TimerController: UI Consumption of Calendar Registry
+- Builds the calendar registry once per request.
+- Retrieves localized calendar names and descriptions for timers.
+- Falls back to raw condition rendering if localization fails.
+
+```mermaid
+flowchart TD
+Start(["GetTimersFromSystem"]) --> BuildReg["BuildCalendarRegistry()"]
+BuildReg --> Iterate["Iterate timers"]
+Iterate --> Desc["GetCalendarDescription(id, conditions, registry)"]
+Desc --> Interval{"id == 'interval'?"}
+Interval --> |Yes| LocalizeInterval["LocalizeIntervalDescription(...)"]
+Interval --> |No| LookupCal["registry.TryGetValue(id)"]
+LookupCal --> |Found| LocalizeCal["calendar.Localize(conditions)"]
+LookupCal --> |Not Found| Fallback["Join conditions as fallback"]
+LocalizeInterval --> Next["GetCalendarName(...)"]
+LocalizeCal --> Next
+Fallback --> Next
+Next --> End(["Return list"])
+```
+
+**Diagram sources**
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [CalendarBase.cs:83-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L83-L141)
+
+**Section sources**
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [TimerViewModel.cs:23-38](file://src/SiliconLife.App/Web/Models/TimerViewModel.cs#L23-L38)
+
+### Localization Framework Integration
+- DefaultLocalizationBase: Supplies localized strings for calendar names and component labels.
+- Language selection: CalendarBase.GetLocalization chooses the current language from configuration and falls back to a default if needed.
+- Concrete language implementations (e.g., ZhCN) provide localized strings for UI and calendar-related terms.
+
+Practical effects:
+- CalendarName reflects the localized calendar display name.
+- Component labels (e.g., year, month, day) are localized.
+- Component value localization (e.g., month names, weekday names) is delegated to TryGetComponentValueLocalization.
+
+**Section sources**
 - [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
-- [LocalizationManager.cs:19-132](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L19-L132)
+- [CalendarBase.cs:129-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L129-L141)
+- [GregorianCalendar.cs:75-89](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L75-L89)
+- [ChineseHistoricalCalendar.cs:84-97](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L84-L97)
+- [ZhCN.cs:22-200](file://src/SiliconLife.Common/Localization/ZhCN.cs#L22-L200)
 
 ## Dependency Analysis
 - CalendarBase depends on:
-  - DefaultLocalizationBase for localized component names and values.
-  - LocalizationManager indirectly via CalendarBase.GetLocalization.
-- Concrete calendars depend on DefaultLocalizationBase for rendering.
-- CalendarTimerResolvers depends on CalendarBase registry and uses CalendarBase.FromDateTime generically.
-- IncompleteDate is consumed by scheduling logic and UI components.
+  - DefaultLocalizationBase for localized calendar names and component labels.
+  - Calendar implementations depend on CalendarBase and optionally on specialized localization bases (e.g., ChineseHistoricalLocalizationBase).
+- TimerController depends on CalendarBase.BuildCalendarRegistry and CalendarBase.GetLocalization.
+- CalendarTimerResolvers depends on CalendarBase.FromDateTime and encapsulates scheduling logic.
 
 ```mermaid
 graph LR
-CalendarBase --> DefaultLocalizationBase
-GregorianCalendar --> DefaultLocalizationBase
-BuddhistCalendar --> DefaultLocalizationBase
-IslamicCalendar --> DefaultLocalizationBase
-ChineseHistoricalCalendar --> DefaultLocalizationBase
-CalendarTimerResolvers --> CalendarBase
-CalendarTimerResolvers --> DefaultLocalizationBase
-IncompleteDate -. "consumed by" .-> CalendarTimerResolvers
+DLoc["DefaultLocalizationBase"] --> CB["CalendarBase"]
+CB --> GC["GregorianCalendar"]
+CB --> CHC["ChineseHistoricalCalendar"]
+CHC --> CHR["ChineseHistoricalLocalizationBase"]
+CTR["CalendarTimerResolvers"] --> CB
+TC["TimerController"] --> CB
 ```
 
 **Diagram sources**
+- [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
 - [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
-- [BuddhistCalendar.cs:22-100](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L22-L100)
-- [IslamicCalendar.cs:22-138](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L22-L138)
 - [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
+- [ChineseHistoricalLocalizationBase.cs:28-800](file://src/SiliconLife.Common/Calendar/ChineseHistorical/ChineseHistoricalLocalizationBase.cs#L28-L800)
 - [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
 
 **Section sources**
 - [CalendarBase.cs:23-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L23-L141)
+- [GregorianCalendar.cs:22-131](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L22-L131)
+- [ChineseHistoricalCalendar.cs:33-233](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L33-L233)
 - [CalendarTimerResolvers.cs:25-177](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L25-L177)
-- [IncompleteDate.cs:29-269](file://src/SiliconLife.Core/Time/IncompleteDate.cs#L29-L269)
+- [TimerController.cs:94-168](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L94-L168)
+- [DefaultLocalizationBase.cs:23-800](file://src/SiliconLife.Common/Localization/DefaultLocalizationBase.cs#L23-L800)
 
 ## Performance Considerations
-- Calendar resolution scans up to a bounded horizon (e.g., 400 days) to find the next occurrence; keep condition sets minimal to reduce iterations.
-- Using the interval calendar avoids scanning by computing a direct TimeSpan addition.
-- IncompleteDate expansion can grow combinatorially; use expandToSecond judiciously and cache expanded arrays when reused.
+- Registry building: CalendarBase.BuildCalendarRegistry constructs all calendar instances once and stores them in a dictionary keyed by CalendarId. This avoids repeated instantiation during runtime.
+- Timer resolution: CalendarTimerResolvers performs a bounded iteration over days to find matches. For calendars with many constraints, consider optimizing by precomputing candidate windows or caching component mappings.
+- Localization: Localization lookups are O(1) dictionary-style operations; keep localization resources minimal and avoid heavy computations inside TryGetComponentValueLocalization.
 
 ## Troubleshooting Guide
-- No DefaultLocalizationBase registered:
-  - Ensure a DefaultLocalizationBase instance is available for the selected language via LocalizationManager.
-- Calendar not found by id:
-  - Verify the calendar id is registered in CalendarBase.BuildCalendarRegistry and matches the id returned by the calendar.
-- Parsing failures:
-  - Confirm input strings match supported formats in calendar Parse methods.
-- Incorrect localization:
-  - Check Config language selection and that the corresponding localization factory is registered in LocalizationManager.
+Common issues and resolutions:
+- Unknown calendar ID: If a timer references a calendar not present in the registry, TimerController falls back to raw condition rendering. Verify CalendarBase.BuildCalendarRegistry includes the intended calendar.
+- Localization errors: If Localize fails, TimerController catches exceptions and falls back to raw conditions. Ensure DefaultLocalizationBase has entries for calendar names and component labels.
+- Interval calendar: For “interval” calendar, CalendarTimerResolvers computes next occurrence directly from time-span conditions. Confirm conditions include days/hours/minutes/seconds as needed.
+- ChineseHistoricalCalendar era lookup: If era data is missing for a given date, conversion throws an exception. Validate era database coverage and input dynasty/era keys.
 
 **Section sources**
-- [CalendarBase.cs:125-141](file://src/SiliconLife.Common/Calendar/CalendarBase.cs#L125-L141)
-- [LocalizationManager.cs:67-103](file://src/SiliconLife.Core/Localization/LocalizationManager.cs#L67-L103)
-- [GregorianCalendar.cs:108-115](file://src/SiliconLife.Common/Calendar/GregorianCalendar.cs#L108-L115)
-- [BuddhistCalendar.cs:83-90](file://src/SiliconLife.Common/Calendar/BuddhistCalendar.cs#L83-L90)
-- [IslamicCalendar.cs:118-125](file://src/SiliconLife.Common/Calendar/IslamicCalendar.cs#L118-L125)
+- [TimerController.cs:127-152](file://src/SiliconLife.App/Web/Controllers/TimerController.cs#L127-L152)
+- [CalendarTimerResolvers.cs:96-146](file://src/SiliconLife.Common/Calendar/CalendarTimerResolvers.cs#L96-L146)
+- [ChineseHistoricalCalendar.cs:135-163](file://src/SiliconLife.Common/Calendar/ChineseHistoricalCalendar.cs#L135-L163)
 
 ## Conclusion
-The Calendar System is designed around a clean abstraction (CalendarBase) and a registry-driven discovery mechanism. Concrete calendars encapsulate culture-specific logic and rely on DefaultLocalizationBase for internationalization. CalendarTimerResolvers provides a generic bridge to scheduling, while IncompleteDate enables flexible date handling. This architecture supports easy extension with new calendars and robust localization across cultures.
+The calendar architecture provides a robust, extensible foundation for multiple calendar systems. CalendarBase defines a consistent interface and a centralized registry, while CalendarTimerResolvers enables calendar-aware scheduling. Localization is integrated at multiple levels to ensure calendar names and component values are presented in the user’s preferred language. Implementing a new calendar involves extending CalendarBase, registering it in the registry, and supplying localized strings via DefaultLocalizationBase.

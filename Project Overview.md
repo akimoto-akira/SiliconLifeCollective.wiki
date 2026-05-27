@@ -5,297 +5,392 @@
 - [README.md](file://README.md)
 - [docs/en/README.md](file://docs/en/README.md)
 - [docs/en/architecture.md](file://docs/en/architecture.md)
-- [src/SiliconLife.Core/Runtime/CoreHost.cs](file://src/SiliconLife.Core/Runtime/CoreHost.cs)
-- [src/SiliconLife.Core/Runtime/MainLoop.cs](file://src/SiliconLife.Core/Runtime/MainLoop.cs)
+- [docs/en/security.md](file://docs/en/security.md)
 - [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
 - [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
-- [src/SiliconLife.Core/Compilation/CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
-- [src/SiliconLife.Core/Tools/ToolManager.cs](file://src/SiliconLife.Core/Tools/ToolManager.cs)
-- [src/SiliconLife.Core/Tools/ITool.cs](file://src/SiliconLife.Core/Tools/ITool.cs)
-- [src/SiliconLife.Core/Security/PermissionManager.cs](file://src/SiliconLife.Core/Security/PermissionManager.cs)
+- [src/SiliconLife.Core/Runtime/CoreHost.cs](file://src/SiliconLife.Core/Runtime/CoreHost.cs)
 - [src/SiliconLife.Core/AI/ContextManager.cs](file://src/SiliconLife.Core/AI/ContextManager.cs)
-- [src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs](file://src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs)
-- [src/SiliconLife.Core/Config/Config.cs](file://src/SiliconLife.Core/Config/Config.cs)
+- [src/SiliconLife.Core/Tools/ToolManager.cs](file://src/SiliconLife.Core/Tools/ToolManager.cs)
+- [src/SiliconLife.App/Web/Controllers/InitController.cs](file://src/SiliconLife.App/Web/Controllers/InitController.cs)
+- [src/SiliconLife.Core/Plugins/IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [src/SiliconLife.Core/SiliconLife.Core.csproj](file://src/SiliconLife.Core/SiliconLife.Core.csproj)
+- [src/SiliconLife.Common/SiliconLife.Common.csproj](file://src/SiliconLife.Common/SiliconLife.Common.csproj)
+- [src/SiliconLife.App/SiliconLife.App.csproj](file://src/SiliconLife.App/SiliconLife.App.csproj)
+- [src/SiliconLife.Default/SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [src/SiliconLife.Fast/SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
 </cite>
 
 ## Table of Contents
 1. [Introduction](#introduction)
-2. [Mission and Vision](#mission-and-vision)
-3. [Core Value Propositions](#core-value-propositions)
-4. [Target Audience](#target-audience)
-5. [Project Structure](#project-structure)
-6. [Silicon Beings and Multi-Agent Architecture](#silicon-beings-and-multi-agent-architecture)
-7. [Self-Evolution Through Dynamic Compilation](#self-evolution-through-dynamic-compilation)
-8. [Runtime Environment and Control Flow](#runtime-environment-and-control-flow)
-9. [Memory Systems and Knowledge Networks](#memory-systems-and-knowledge-networks)
-10. [Tool Ecosystem and Permission Security](#tool-ecosystem-and-permission-security)
-11. [Practical Examples and Use Cases](#practical-examples-and-use-cases)
-12. [Architecture Overview](#architecture-overview)
-13. [Conclusion](#conclusion)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
 
 ## Introduction
-Silicon Life Collective is a .NET 9 multi-agent collaboration platform where AI agents—called Silicon Beings—can self-evolve through Roslyn dynamic compilation. The platform enables autonomous agents to rewrite their own behavior, learn from experiences, and adapt to evolving requirements without manual intervention. This document presents the project’s purpose, architecture, and practical capabilities.
+Silicon Life Collective is a multi-agent collaboration platform built on .NET 9, centered around AI agents called Silicon Beings. These agents can rewrite their own source code at runtime using Roslyn dynamic compilation, enabling self-evolution and adaptive behavior. The platform emphasizes a single-process runtime with zero external dependencies, delivering a secure, extensible, and web-accessible environment.
+
+Key highlights:
+- AI agents (Silicon Beings) with body-brain architecture, personality-driven by soul files, and multi-agent orchestration.
+- Self-evolution via Roslyn dynamic compilation with layered security controls.
+- Dual-version architecture: a security-focused default implementation and a performance-optimized fast desktop runtime.
+- Plugin-based extensibility and a web-based management interface with 7 skin themes and 24 controllers.
+- Strong permission and security model enforcing executors for all I/O, with audit logging and token usage tracking.
 
 **Section sources**
-- [README.md:5-6](file://README.md#L5-L6)
-- [docs/en/README.md:5](file://docs/en/README.md#L5)
-
-## Mission and Vision
-- Mission: To enable AI agents to become truly “alive” through autonomous self-evolution, multi-agent collaboration, and continuous adaptation powered by dynamic compilation.
-- Vision: A future where intelligent agents evolve organically, collaborate seamlessly, and operate securely within a robust runtime and permission-aware environment.
-
-[No sources needed since this section summarizes mission/vision without analyzing specific files]
-
-## Core Value Propositions
-- Autonomous Self-Evolution: Silicon Beings can compile and replace their own implementations at runtime, enabling continuous improvement and adaptation.
-- Multi-Agent Collaboration: Clock-driven scheduling and a Silicon Curator enable coordinated task execution and prioritized responses.
-- Secure Execution: A layered permission system and executors enforce strict controls over I/O operations.
-- Rich Tool Ecosystem: 24+ built-in tools plus plugin extensibility integrate AI reasoning with practical actions.
-- High Performance: Two runtime variants optimize for data safety (Default) or extreme throughput (Fast), with SpeedyPack storage for low-latency operations.
-- Web-Based Management: Modern Web UI with real-time updates, theming, and comprehensive system controls.
-
-**Section sources**
-- [docs/en/README.md:9-62](file://docs/en/README.md#L9-L62)
-- [docs/en/README.md:63-124](file://docs/en/README.md#L63-L124)
-
-## Target Audience
-- Developers and researchers exploring AI agent autonomy and evolutionary programming paradigms.
-- Organizations needing secure, multi-agent workflows with adaptive capabilities.
-- Teams requiring high-concurrency, low-latency orchestration of AI-driven tasks.
-- Users seeking a powerful, extensible platform for personal or team knowledge and task management.
-
-[No sources needed since this section provides general positioning]
+- [README.md:1-49](file://README.md#L1-L49)
+- [docs/en/README.md:5-450](file://docs/en/README.md#L5-L450)
 
 ## Project Structure
-The repository is organized into modular libraries and applications:
-- SiliconLife.Core: Interfaces, abstract classes, runtime, AI, compilation, tools, security, storage, and utilities.
-- SiliconLife.Common: Shared implementations used by both runtime variants.
-- SiliconLife.App: Web UI and help documentation shared across implementations.
+The solution is organized into layered projects:
+- SiliconLife.Core: Core interfaces, runtime, AI orchestration, compilation, security, storage, and tools.
+- SiliconLife.Common: Shared implementations used by both versions (AI clients, localization, WebView, tools).
+- SiliconLife.App: Web UI, controllers, views, skins, and help system.
 - SiliconLife.Default: Console-based runtime with file-system storage.
-- SiliconLife.Fast: Windows Forms runtime with SpeedyPack storage and tray support.
-- SiliconLife.Speedy: High-performance storage engine (.spk format).
-- SiliconLife.Speedy.Manager: Management tool for SpeedyPack archives.
+- SiliconLife.Fast: Desktop runtime with SpeedyPack storage, system tray, and UI enhancements.
+- PluginDemo: Example plugins demonstrating the plugin system.
+
+Technology stack highlights:
+- .NET 9, Microsoft.CodeAnalysis.CSharp for Roslyn-based dynamic compilation.
+- Playwright for WebView automation.
+- HttpListener for the built-in web server.
+- SpeedyPack for high-performance in-memory storage with asynchronous persistence.
 
 ```mermaid
 graph TB
-subgraph "Core Libraries"
-CORE["SiliconLife.Core"]
-COMMON["SiliconLife.Common"]
-end
-subgraph "Applications"
-APP["SiliconLife.App"]
-DEF["SiliconLife.Default"]
-FAST["SiliconLife.Fast"]
-end
-subgraph "Storage"
-SPEEDY["SiliconLife.Speedy"]
-MANAGER["SiliconLife.Speedy.Manager"]
-end
-CORE --> COMMON
-CORE --> APP
-CORE --> DEF
-CORE --> FAST
-COMMON --> APP
-COMMON --> DEF
-COMMON --> FAST
-FAST --> SPEEDY
-SPEEDY --> MANAGER
+SLCore["SiliconLife.Core<br/>Interfaces, Runtime, AI, Compilation, Security"]
+SLCommon["SiliconLife.Common<br/>Shared Implementations"]
+SLApp["SiliconLife.App<br/>Web UI, Controllers, Skins"]
+SLDefault["SiliconLife.Default<br/>Console Runtime"]
+SLFast["SiliconLife.Fast<br/>Desktop Runtime + Tray"]
+Plugins["PluginDemo<br/>Example Plugins"]
+SLDefault --> SLCore
+SLDefault --> SLCommon
+SLDefault --> SLApp
+SLFast --> SLCore
+SLFast --> SLCommon
+SLFast --> SLApp
+SLApp --> SLCore
+SLCommon --> SLCore
+Plugins --> SLCore
 ```
 
 **Diagram sources**
-- [docs/en/README.md:125-221](file://docs/en/README.md#L125-L221)
+- [docs/en/README.md:131-231](file://docs/en/README.md#L131-L231)
+- [src/SiliconLife.Core/SiliconLife.Core.csproj:1-19](file://src/SiliconLife.Core/SiliconLife.Core.csproj#L1-L19)
+- [src/SiliconLife.Common/SiliconLife.Common.csproj:1-41](file://src/SiliconLife.Common/SiliconLife.Common.csproj#L1-L41)
+- [src/SiliconLife.App/SiliconLife.App.csproj:1-19](file://src/SiliconLife.App/SiliconLife.App.csproj#L1-L19)
+- [src/SiliconLife.Default/SiliconLife.Default.csproj:1-30](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L1-L30)
+- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:1-41](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L1-L41)
 
 **Section sources**
-- [docs/en/README.md:125-221](file://docs/en/README.md#L125-L221)
+- [docs/en/README.md:131-231](file://docs/en/README.md#L131-L231)
+- [src/SiliconLife.Core/SiliconLife.Core.csproj:1-19](file://src/SiliconLife.Core/SiliconLife.Core.csproj#L1-L19)
+- [src/SiliconLife.Common/SiliconLife.Common.csproj:1-41](file://src/SiliconLife.Common/SiliconLife.Common.csproj#L1-L41)
+- [src/SiliconLife.App/SiliconLife.App.csproj:1-19](file://src/SiliconLife.App/SiliconLife.App.csproj#L1-L19)
+- [src/SiliconLife.Default/SiliconLife.Default.csproj:1-30](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L1-L30)
+- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:1-41](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L1-L41)
 
-## Silicon Beings and Multi-Agent Architecture
-Silicon Beings are autonomous agents with:
-- Body-Brain Architecture: The body (SiliconBeing) maintains state and detects triggers; the brain (ContextManager) orchestrates AI reasoning, tool execution, and persistence.
-- Personality via Soul Files: Each being is driven by a soul.md prompt that defines behavior patterns.
-- Activity States: Idle, Working, Error, Stopped with automatic recovery safeguards.
-- Multi-Agent Orchestration: A Silicon Curator coordinates tasks, distributes work, and ensures responsive user interactions.
+## Core Components
+- CoreHost: Assembles services, starts the MainLoop, registers plugins, and manages lifecycle.
+- SiliconBeing and ContextManager: Body-brain architecture with soul-driven personality, tool call loop, and memory integration.
+- DynamicCompilationExecutor and DynamicBeingLoader: Roslyn-based compilation with security scanning and encrypted persistence.
+- ToolManager: Discovers and executes tools with permission filtering and schema-aware definitions.
+- Web UI: Built-in HTTP server with 24 controllers, 7 skin themes, and real-time updates via SSE.
+- Security and Permissions: 3-tier permission chain, executors as security boundary, Global ACL, and audit logging.
+- Dual Versions: Default (file-system storage, console) and Fast (SpeedyPack storage, desktop with tray).
+
+**Section sources**
+- [src/SiliconLife.Core/Runtime/CoreHost.cs:22-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L192)
+- [src/SiliconLife.Core/AI/ContextManager.cs:30-800](file://src/SiliconLife.Core/AI/ContextManager.cs#L30-L800)
+- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:56-256](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L56-L256)
+- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:24-429](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L24-L429)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:25-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L741)
+- [docs/en/README.md:9-49](file://docs/en/README.md#L9-L49)
+- [docs/en/security.md:7-377](file://docs/en/security.md#L7-L377)
+
+## Architecture Overview
+The system operates a clock-driven Main Loop with time-slice fairness, orchestrated by the Silicon Curator. Each Silicon Being has a Body (SiliconBeingBase) and a Brain (ContextManager). The Brain loads history, calls the AI client, executes tools, and persists results. Dynamic compilation enables self-evolution with layered security.
+
+```mermaid
+graph TB
+subgraph "Runtime"
+CoreHost["CoreHost"]
+MainLoop["MainLoop"]
+Clock["Clock Objects"]
+BeingMgr["SiliconBeingManager"]
+BeingRunner["SiliconBeingRunner"]
+end
+subgraph "Agent"
+Body["SiliconBeingBase"]
+Brain["ContextManager"]
+AI["AI Client"]
+Tools["ToolManager"]
+Storage["Storage"]
+end
+subgraph "Security"
+Exec["Executors"]
+Perm["PermissionManager"]
+ACL["Global ACL"]
+Audit["AuditLogger"]
+end
+CoreHost --> MainLoop
+MainLoop --> Clock
+MainLoop --> BeingMgr
+BeingMgr --> BeingRunner
+BeingRunner --> Body
+Body --> Brain
+Brain --> AI
+Brain --> Tools
+Tools --> Exec
+Exec --> Perm
+Perm --> ACL
+Body --> Storage
+AI --> Storage
+Brain --> Audit
+```
+
+**Diagram sources**
+- [docs/en/architecture.md:233-246](file://docs/en/architecture.md#L233-L246)
+- [docs/en/architecture.md:97-147](file://docs/en/architecture.md#L97-L147)
+- [docs/en/security.md:49-94](file://docs/en/security.md#L49-L94)
+
+**Section sources**
+- [docs/en/architecture.md:60-94](file://docs/en/architecture.md#L60-L94)
+- [docs/en/architecture.md:97-147](file://docs/en/architecture.md#L97-L147)
+- [docs/en/security.md:49-94](file://docs/en/security.md#L49-L94)
+
+## Detailed Component Analysis
+
+### Self-Evolution via Roslyn Dynamic Compilation
+Silicon Beings can rewrite their own code and permission callbacks at runtime:
+- Security scanning precedes compilation.
+- Compile-time reference control restricts dangerous assemblies.
+- Runtime static analysis validates compiled code.
+- Encrypted persistence with atomic replacement and fallback to defaults.
+
+```mermaid
+sequenceDiagram
+participant Being as "SiliconBeingBase"
+participant Scanner as "SecurityScanner"
+participant Core as "CompilationCore"
+participant Loader as "DynamicBeingLoader"
+participant Storage as "IStorage"
+Being->>Scanner : "Scan(sourceCode)"
+Scanner-->>Being : "SecurityScanResult"
+Being->>Core : "Compile(sourceCode, typeFilter)"
+Core-->>Being : "CompilationResult(Type, Assembly)"
+Being->>Loader : "Replace instance atomically"
+Loader->>Storage : "Persist encrypted code"
+Storage-->>Loader : "Success/Failure"
+```
+
+**Diagram sources**
+- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:85-173](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L85-L173)
+- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:175-232](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L175-L232)
+- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:103-157](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L103-L157)
+- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:250-301](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L250-L301)
+
+**Section sources**
+- [docs/en/architecture.md:380-394](file://docs/en/architecture.md#L380-L394)
+- [docs/en/security.md:224-266](file://docs/en/security.md#L224-L266)
+- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:56-256](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L56-L256)
+- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:24-429](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L24-L429)
+
+### Multi-Agent Orchestration and Body-Brain Architecture
+- Silicon Curator manages task distribution and priority scheduling.
+- Body maintains state and triggers Brain via Tick.
+- Brain orchestrates AI requests, tool calls, and memory persistence.
+
+```mermaid
+flowchart TD
+Start(["Agent Tick"]) --> Load["Load Soul + History"]
+Load --> Think["AI Chat + Tool Definitions"]
+Think --> Decision{"Has Tool Calls?"}
+Decision --> |Yes| Execute["Execute Tools via ToolManager"]
+Execute --> FeedBack["Feed Results Back to AI"]
+FeedBack --> Think
+Decision --> |No| Speak["Add Assistant Message"]
+Speak --> Persist["Persist to Chat/Storage"]
+Persist --> End(["Round Complete"])
+```
+
+**Diagram sources**
+- [docs/en/architecture.md:233-246](file://docs/en/architecture.md#L233-L246)
+- [src/SiliconLife.Core/AI/ContextManager.cs:665-689](file://src/SiliconLife.Core/AI/ContextManager.cs#L665-L689)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:527-593](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L593)
+
+**Section sources**
+- [docs/en/architecture.md:40-94](file://docs/en/architecture.md#L40-L94)
+- [src/SiliconLife.Core/AI/ContextManager.cs:30-800](file://src/SiliconLife.Core/AI/ContextManager.cs#L30-L800)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:25-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L25-L741)
+
+### Plugin-Based Extensibility
+- IPlugin interface defines lifecycle hooks and metadata.
+- PluginLoader scans directories, enforces security sandbox, and isolates plugin loading.
+- Tools registered by plugins integrate into the ToolManager’s tool call loop.
 
 ```mermaid
 classDiagram
-class SiliconBeingBase
-class DefaultSiliconBeing
-class SiliconBeingManager
-class ContextManager
-class ToolManager
-class PermissionManager
-DefaultSiliconBeing --|> SiliconBeingBase
-SiliconBeingManager --> DefaultSiliconBeing : "manages"
-DefaultSiliconBeing --> ContextManager : "uses"
-DefaultSiliconBeing --> ToolManager : "uses"
-DefaultSiliconBeing --> PermissionManager : "uses"
+class IPlugin {
++string Id
++string GetName(language)
++string Version
++string GetDescription(language)
++string GetAuthor(language)
++void OnLoad()
++void OnStart()
++void OnStop()
++void OnUnload()
+}
+class PluginLoader {
++LoadAll()
++NotifyAllStarted()
++UnloadAll()
+}
+class ToolManager {
++RegisterTool(tool)
++ScanAssembly(assembly)
++ScanAllPluginAssemblies()
++ExecuteTool(name, params, being, projectId)
+}
+PluginLoader --> IPlugin : "loads"
+ToolManager --> IPlugin : "scans assemblies"
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs:26-131](file://src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs#L26-L131)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:170-328](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L170-L328)
-- [src/SiliconLife.Core/AI/ContextManager.cs:30-98](file://src/SiliconLife.Core/AI/ContextManager.cs#L30-L98)
-- [src/SiliconLife.Core/Tools/ToolManager.cs:24-52](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L52)
-- [src/SiliconLife.Core/Security/PermissionManager.cs:27-92](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L92)
+- [src/SiliconLife.Core/Plugins/IPlugin.cs:21-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L21-L75)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:181-206](file://src/SiliconLife.Core/Tools/ToolManager.cs#L181-L206)
 
 **Section sources**
-- [docs/en/architecture.md:36-51](file://docs/en/architecture.md#L36-L51)
-- [docs/en/architecture.md:58-92](file://docs/en/architecture.md#L58-L92)
-- [src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs:26-320](file://src/SiliconLife.Common/SiliconBeing/DefaultSiliconBeing.cs#L26-L320)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:170-328](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L170-L328)
+- [docs/en/architecture.md:661-716](file://docs/en/architecture.md#L661-L716)
+- [src/SiliconLife.Core/Plugins/IPlugin.cs:21-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L21-L75)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:181-206](file://src/SiliconLife.Core/Tools/ToolManager.cs#L181-L206)
 
-## Self-Evolution Through Dynamic Compilation
-Silicon Beings can evolve by rewriting their own C# implementations:
-- Dynamic Compilation: Roslyn-based compilation with controlled references and optional security scanning.
-- Safety Layers: Reference whitelisting, runtime static analysis, and encrypted persistence.
-- Replacement Pipeline: Successful compilation replaces the being instance, migrates state, and persists code securely.
+### Web-Based Management Interface
+- Built-in HTTP server with 24 controllers covering system, chat, configuration, permissions, knowledge, and more.
+- Skin system with 7 themes and auto-discovery.
+- Real-time updates via Server-Sent Events (SSE).
+- First-run initialization wizard with AI client configuration metadata discovery.
 
 ```mermaid
 sequenceDiagram
-participant AI as "AI Client"
-participant CM as "ContextManager"
-participant DCE as "DynamicCompilationExecutor"
-participant DBL as "DynamicBeingLoader"
-participant SBM as "SiliconBeingManager"
-AI->>CM : "Generate new class code"
-CM->>DCE : "Compile with security scan"
-DCE-->>CM : "CompilationResult"
-CM->>DBL : "Persist encrypted code"
-DBL-->>CM : "Success/Failure"
-CM->>SBM : "ReplaceBeing(newType)"
-SBM-->>CM : "State migrated, new being active"
+participant User as "User"
+participant Browser as "Browser"
+participant InitCtrl as "InitController"
+participant Factory as "IAIClientFactory"
+participant UI as "Skin/Components"
+User->>Browser : "GET /init"
+Browser->>InitCtrl : "Handle()"
+InitCtrl->>UI : "Render Init Form"
+User->>Browser : "Select AI Client Type"
+Browser->>InitCtrl : "GET /init/ai-config-metadata?clientType=..."
+InitCtrl->>Factory : "GetConfigKeysMetadata(language)"
+Factory-->>InitCtrl : "Field Metadata + Options"
+InitCtrl-->>Browser : "JSON Fields"
+Browser->>UI : "Render Dynamic Config Fields"
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:56-173](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L56-L173)
-- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:24-157](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L24-L157)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:330-400](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L330-L400)
+- [src/SiliconLife.App/Web/Controllers/InitController.cs:24-551](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L24-L551)
 
 **Section sources**
-- [docs/en/architecture.md:381-395](file://docs/en/architecture.md#L381-L395)
-- [src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs:56-173](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs#L56-L173)
-- [src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs:24-157](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs#L24-L157)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:330-400](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L330-L400)
+- [docs/en/README.md:44-49](file://docs/en/README.md#L44-L49)
+- [src/SiliconLife.App/Web/Controllers/InitController.cs:24-551](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L24-L551)
 
-## Runtime Environment and Control Flow
-The platform runs on a dedicated Main Loop with watchdog and circuit breaker protections:
-- Main Loop: Clock-driven execution, priority-sorted TickObjects, and heartbeat monitoring.
-- Silicon Being Manager: Time-sliced execution with per-being timeouts and circuit breakers.
-- Core Host: Assembles services, registers them in ServiceLocator, and starts subsystems.
-
-```mermaid
-sequenceDiagram
-participant ML as "MainLoop"
-participant SBM as "SiliconBeingManager"
-participant SBR as "SiliconBeingRunner"
-participant BEING as "SiliconBeingBase"
-participant CM as "ContextManager"
-ML->>SBM : "Tick(deltaTime)"
-SBM->>SBR : "Execute(deltaTime)"
-SBR->>BEING : "Tick()"
-BEING->>CM : "ThinkOnChat()/ThinkOnTask()"
-CM-->>BEING : "AIResponse"
-BEING-->>SBR : "Complete"
-SBR-->>SBM : "Result"
-SBM-->>ML : "Performance metrics"
-```
-
-**Diagram sources**
-- [src/SiliconLife.Core/Runtime/MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:23-163](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L23-L163)
-- [src/SiliconLife.Core/Runtime/CoreHost.cs:22-136](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L136)
-
-**Section sources**
-- [docs/en/architecture.md:62-92](file://docs/en/architecture.md#L62-L92)
-- [src/SiliconLife.Core/Runtime/MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [src/SiliconLife.Core/Runtime/CoreHost.cs:22-136](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L136)
-
-## Memory Systems and Knowledge Networks
-- Long-term Memory: Compressed summaries and contextual retrieval integrated into AI prompts.
-- Knowledge Graph: Triple-based knowledge representation with CRUD, search, path discovery, and confidence scoring.
-- Time Indexing: Efficient time-range queries via ITimeStorage.
-
-```mermaid
-flowchart TD
-Start(["Agent Action"]) --> Capture["Capture Context<br/>and Unread Messages"]
-Capture --> Compress["Memory Compression<br/>Summaries"]
-Compress --> Inject["Inject into AI System Prompt"]
-Inject --> Reasoning["AI Reasoning + Tool Calls"]
-Reasoning --> Persist["Persist Responses<br/>to Chat System"]
-Persist --> End(["Experience Stored"])
-```
-
-**Diagram sources**
-- [src/SiliconLife.Core/AI/ContextManager.cs:468-493](file://src/SiliconLife.Core/AI/ContextManager.cs#L468-L493)
-- [src/SiliconLife.Core/AI/ContextManager.cs:395-460](file://src/SiliconLife.Core/AI/ContextManager.cs#L395-L460)
-
-**Section sources**
-- [docs/en/architecture.md:544-558](file://docs/en/architecture.md#L544-L558)
-- [src/SiliconLife.Core/AI/ContextManager.cs:395-493](file://src/SiliconLife.Core/AI/ContextManager.cs#L395-L493)
-
-## Tool Ecosystem and Permission Security
-- Tool System: ITool interface with JSON Schema parameter definitions, automatic discovery, and execution with memory logging.
-- Permission Chain: Frequency cache → Callback → Curator AskUser → Global ACL → Default deny, with audit logging.
-- Executors: Dedicated threads for disk/network/command-line operations with queueing, timeouts, and circuit breakers.
-
-```mermaid
-flowchart TD
-A["Tool Call from AI"] --> B["ToolManager.ExecuteTool()"]
-B --> C["PermissionManager.CheckPermission()"]
-C --> |Allowed| D["Executor (Disk/Network/CLI)"]
-C --> |Denied| E["Deny with Audit Log"]
-D --> F["ToolResult"]
-F --> G["ContextManager: Persist Tool Result"]
-```
-
-**Diagram sources**
-- [src/SiliconLife.Core/Tools/ITool.cs:20-52](file://src/SiliconLife.Core/Tools/ITool.cs#L20-L52)
-- [src/SiliconLife.Core/Tools/ToolManager.cs:24-322](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L322)
-- [src/SiliconLife.Core/Security/PermissionManager.cs:27-178](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L178)
-
-**Section sources**
-- [docs/en/architecture.md:236-242](file://docs/en/architecture.md#L236-L242)
-- [src/SiliconLife.Core/Tools/ToolManager.cs:24-322](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L322)
-- [src/SiliconLife.Core/Security/PermissionManager.cs:27-178](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L178)
-
-## Practical Examples and Use Cases
-- Personal Knowledge Assistant: Curator assigns tasks, beings collaborate to research, summarize, and deliver insights with tool-assisted workflows.
-- Automated Task Orchestration: Beings coordinate timers, tasks, and project work, persisting outcomes and learning from feedback.
-- Secure Web Automation: WebView-based browser automation with strict permission gating for autonomous web scraping or UI testing.
-- Plugin-Driven Extensions: Third-party plugins add domain-specific tools and integrations, discoverable at runtime.
-
-[No sources needed since this section provides conceptual use cases]
-
-## Architecture Overview
-The system combines a clock-driven runtime, multi-agent scheduling, dynamic compilation, and a comprehensive tool/permission stack.
+### Dual-Version Architecture
+- SiliconLife.Default (Default): Console app, file-system JSON storage, immediate persistence, minimal dependencies.
+- SiliconLife.Fast (Fast): Desktop app with SpeedyPack in-memory storage, tray support, hot reload, and enhanced UI.
 
 ```mermaid
 graph TB
-CH["CoreHost"] --> ML["MainLoop"]
-ML --> SBM["SiliconBeingManager"]
-SBM --> SBR["SiliconBeingRunner"]
-SBR --> BEING["SiliconBeingBase"]
-BEING --> CM["ContextManager"]
-CM --> AI["AI Client"]
-CM --> TM["ToolManager"]
-TM --> EXE["Executors"]
-BEING --> PM["PermissionManager"]
-CH --> CFG["Config"]
+Default["SiliconLife.Default<br/>Console App<br/>File System JSON"]
+Fast["SiliconLife.Fast<br/>Desktop App<br/>SpeedyPack .spk<br/>System Tray"]
+Default --> FS["File System I/O"]
+Fast --> SP["SpeedyPack Engine<br/>Memory Mapping + Async Write"]
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Core/Runtime/CoreHost.cs:22-136](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L136)
-- [src/SiliconLife.Core/Runtime/MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs:170-328](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingManager.cs#L170-L328)
-- [src/SiliconLife.Core/AI/ContextManager.cs:30-98](file://src/SiliconLife.Core/AI/ContextManager.cs#L30-L98)
-- [src/SiliconLife.Core/Tools/ToolManager.cs:24-52](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L52)
-- [src/SiliconLife.Core/Security/PermissionManager.cs:27-92](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L92)
-- [src/SiliconLife.Core/Config/Config.cs:21-115](file://src/SiliconLife.Core/Config/Config.cs#L21-L115)
+- [docs/en/README.md:68-114](file://docs/en/README.md#L68-L114)
 
 **Section sources**
-- [docs/en/architecture.md:95-149](file://docs/en/architecture.md#L95-L149)
+- [docs/en/README.md:68-114](file://docs/en/README.md#L68-L114)
+
+## Dependency Analysis
+External and internal dependencies:
+- Microsoft.CodeAnalysis.CSharp powers Roslyn dynamic compilation.
+- Playwright enables WebView automation.
+- HttpListener provides the built-in web server.
+- Projects are layered: Default and Fast depend on Core, Common, and App.
+
+```mermaid
+graph TB
+Roslyn["Microsoft.CodeAnalysis.CSharp"]
+Playwright["Playwright"]
+HttpListener["HttpListener"]
+SLCore["SiliconLife.Core"]
+SLCommon["SiliconLife.Common"]
+SLApp["SiliconLife.App"]
+SLDefault["SiliconLife.Default"]
+SLFast["SiliconLife.Fast"]
+SLCore --> Roslyn
+SLCommon --> Roslyn
+SLCommon --> Playwright
+SLApp --> HttpListener
+SLDefault --> SLCore
+SLDefault --> SLCommon
+SLDefault --> SLApp
+SLFast --> SLCore
+SLFast --> SLCommon
+SLFast --> SLApp
+```
+
+**Diagram sources**
+- [src/SiliconLife.Core/SiliconLife.Core.csproj:14-16](file://src/SiliconLife.Core/SiliconLife.Core.csproj#L14-L16)
+- [src/SiliconLife.Common/SiliconLife.Common.csproj:18-23](file://src/SiliconLife.Common/SiliconLife.Common.csproj#L18-L23)
+- [src/SiliconLife.App/SiliconLife.App.csproj:3-6](file://src/SiliconLife.App/SiliconLife.App.csproj#L3-L6)
+- [src/SiliconLife.Default/SiliconLife.Default.csproj:3-7](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L3-L7)
+- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:3-9](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L3-L9)
+
+**Section sources**
+- [src/SiliconLife.Core/SiliconLife.Core.csproj:14-16](file://src/SiliconLife.Core/SiliconLife.Core.csproj#L14-L16)
+- [src/SiliconLife.Common/SiliconLife.Common.csproj:18-23](file://src/SiliconLife.Common/SiliconLife.Common.csproj#L18-L23)
+- [src/SiliconLife.App/SiliconLife.App.csproj:3-6](file://src/SiliconLife.App/SiliconLife.App.csproj#L3-L6)
+- [src/SiliconLife.Default/SiliconLife.Default.csproj:3-7](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L3-L7)
+- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:3-9](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L3-L9)
+
+## Performance Considerations
+- Default version prioritizes data safety with immediate persistence and lower memory footprint.
+- Fast version achieves extreme performance with SpeedyPack (in-memory directory mapping, entry cache, async write queue), reducing read latency by ~1000x and write latency by ~15000x compared to disk I/O.
+- Concurrency improved by ~50x with optimized storage and UI architecture.
+- Hot reload tool supports online updates without manual restarts.
+
+[No sources needed since this section provides general guidance]
+
+## Troubleshooting Guide
+- Permission denials and AskUser prompts: Review frequency cache, Global ACL rules, and user confirmations via Web UI or IM.
+- Dynamic compilation failures: Inspect security scan violations, unauthorized assembly references, and encrypted code decryption errors.
+- Tool execution errors: Check ToolManager’s action-level permission filtering and effective permissions merging (global + project).
+- Token usage anomalies: Use UsageController dashboard and TokenUsageAuditManager for insights.
+
+**Section sources**
+- [docs/en/security.md:167-221](file://docs/en/security.md#L167-L221)
+- [docs/en/security.md:224-266](file://docs/en/security.md#L224-L266)
+- [src/SiliconLife.Core/Tools/ToolManager.cs:527-593](file://src/SiliconLife.Core/Tools/ToolManager.cs#L527-L593)
+- [docs/en/security.md:304-313](file://docs/en/security.md#L304-L313)
 
 ## Conclusion
-Silicon Life Collective advances the frontier of AI agent autonomy by merging multi-agent collaboration, evolutionary programming, and secure execution. Through Roslyn-powered self-evolution, a robust runtime, and a rich tool ecosystem, it offers a scalable foundation for adaptive, intelligent systems across diverse domains.
+Silicon Life Collective pioneers AI agent self-evolution through Roslyn dynamic compilation within a single-process, zero-dependency runtime. Its dual-version architecture balances security and performance, while the plugin system and web UI enable extensibility and easy management. The robust permission and security model, combined with high-performance storage and multi-agent orchestration, positions the platform for both experimentation and production use.
 
 [No sources needed since this section summarizes without analyzing specific files]
+
+## Appendices
+- Target audience: Developers, researchers, and operators seeking a secure, extensible, and web-accessible AI agent platform.
+- Innovation highlights: Self-evolving agents, layered security for dynamic compilation, dual-version design, and a comprehensive plugin ecosystem.
+
+[No sources needed since this section provides general guidance]

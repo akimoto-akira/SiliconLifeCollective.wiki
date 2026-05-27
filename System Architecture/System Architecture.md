@@ -2,21 +2,21 @@
 
 <cite>
 **Referenced Files in This Document**
-- [CoreHost.cs](file://src/SiliconLife.Core/Runtime/CoreHost.cs)
-- [MainLoop.cs](file://src/SiliconLife.Core/Runtime/MainLoop.cs)
 - [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
+- [CoreHost.cs](file://src/SiliconLife.Core/Runtime/CoreHost.cs)
 - [CoreHostBuilder.cs](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs)
-- [WebHost.cs](file://src/SiliconLife.App/Web/WebHost.cs)
+- [MainLoop.cs](file://src/SiliconLife.Core/Runtime/MainLoop.cs)
+- [PerformanceMonitor.cs](file://src/SiliconLife.Core/Runtime/PerformanceMonitor.cs)
+- [ToolManager.cs](file://src/SiliconLife.Core/Tools/ToolManager.cs)
+- [ITool.cs](file://src/SiliconLife.Core/Tools/ITool.cs)
+- [IAIClientFactory.cs](file://src/SiliconLife.Core/AI/IAIClientFactory.cs)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [Config.cs](file://src/SiliconLife.Core/Config/Config.cs)
+- [DashScopeClientFactory.cs](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs)
+- [OllamaClientFactory.cs](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs)
 - [Program.cs (Default)](file://src/SiliconLife.Default/Program.cs)
 - [Program.cs (Fast)](file://src/SiliconLife.Fast/Program.cs)
-- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
-- [IAIClient.cs](file://src/SiliconLife.Core/AI/IAIClient.cs)
-- [DashScopeClient.cs](file://src/SiliconLife.Common/AI/DashScopeClient.cs)
-- [ILogger.cs](file://src/SiliconLife.Core/Logging/ILogger.cs)
-- [PermissionManager.cs](file://src/SiliconLife.Core/Security/PermissionManager.cs)
-- [ToolManager.cs](file://src/SiliconLife.Core/Tools/ToolManager.cs)
-- [SpeedyPack.cs](file://src/SiliconLife.Speedy/SpeedyPack.cs)
-- [architecture.md](file://docs/en/architecture.md)
 </cite>
 
 ## Table of Contents
@@ -32,454 +32,466 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document describes the system architecture of Silicon Life Collective. It explains the Core Host runtime, the main execution loop, the service locator pattern, and the web application layer. It documents component interactions, data flows, and integration patterns among the core runtime, web interface, and plugin systems. It also covers the modular architecture with separate assemblies for Core, App, Common, and specialized implementations (Default, Fast, Speedy), along with infrastructure requirements, scalability considerations, deployment topology, cross-cutting concerns (security, logging, performance monitoring), technology stack, dependency injection patterns, and extension points.
+This document describes the system architecture of Silicon Life Collective, focusing on the layered design across Core, Common, App, Default, Fast, and Speedy components. It explains the service locator pattern, runtime lifecycle management, plugin architecture, AI client factory system, and tool registration mechanisms. It also covers the dual-version deployment strategy (Default vs Fast), performance monitoring, and cross-cutting concerns such as security, monitoring, and scalability.
 
 ## Project Structure
-The solution is organized into layered and feature-based assemblies:
-- Core: foundational runtime, scheduling, services, security, tools, AI, logging, storage, and workflow.
-- App: web hosting, routing, controllers, views, skins, and web-specific components.
-- Common: AI client implementations, calendars, localization, security helpers, tools, and web view integrations.
-- Specialized Implementations:
-  - Default: console-based runtime with file system storage and standard logging.
-  - Fast: Windows Forms tray-enabled runtime with SpeedyPack storage and optimized logging.
-  - Speedy: high-performance storage package (.spk) with transaction support and crash-consistent writes.
+The solution is organized into layered projects:
+- Core: foundational runtime, services, configuration, AI interfaces, tools, and plugins
+- Common: AI client factories, tool implementations, localization, and shared utilities
+- App: web UI, controllers, views, skins, and IM providers
+- Default: console-based deployment variant with filesystem storage
+- Fast: desktop deployment variant with Avalonia UI and SpeedyPack storage
+- Speedy: high-performance storage implementation and manager application
 
 ```mermaid
 graph TB
-subgraph "Core"
+subgraph "Core Layer"
+SL["ServiceLocator"]
+CHB["CoreHostBuilder"]
 CH["CoreHost"]
 ML["MainLoop"]
-SL["ServiceLocator"]
-PM["PermissionManager"]
+PM["PerformanceMonitor"]
 TM["ToolManager"]
-IA["IAIClient"]
+IF["IAIClientFactory"]
+PL["PluginLoader"]
+CFG["Config"]
 end
-subgraph "App"
-WH["WebHost"]
-RT["Router"]
+subgraph "Common Layer"
+DSF["DashScopeClientFactory"]
+OF["OllamaClientFactory"]
+IT["ITool"]
 end
-subgraph "Common"
-DS["DashScopeClient"]
-LOG["ILogger"]
+subgraph "App Layer"
+WEB["WebHost<br/>Controllers<br/>Views"]
+IM["IMManager<br/>WebUIProvider"]
 end
-subgraph "Specialized Implementations"
+subgraph "Deployment Variants"
 DEF["Default Program"]
 FAST["Fast Program"]
-SPD["SpeedyPack"]
 end
-DEF --> CH
-FAST --> CH
-CH --> ML
+DEF --> CHB
+DEF --> WEB
+DEF --> IM
+DEF --> CFG
+DEF --> SL
+FAST --> CHB
+FAST --> WEB
+FAST --> IM
+FAST --> CFG
+FAST --> SL
+CHB --> CH
 CH --> SL
-WH --> RT
-SL --> PM
-SL --> TM
-SL --> IA
-IA --> DS
-DEF --> WH
-FAST --> WH
-DEF --> SPD
-FAST --> SPD
+CH --> ML
+CH --> TM
+CH --> PL
+CH --> IF
+CH --> CFG
+TM --> IT
+IF --> DSF
+IF --> OF
 ```
 
 **Diagram sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [Program.cs (Default):31-373](file://src/SiliconLife.Default/Program.cs#L31-L373)
-- [Program.cs (Fast):32-499](file://src/SiliconLife.Fast/Program.cs#L32-L499)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
-- [ILogger.cs:19-179](file://src/SiliconLife.Core/Logging/ILogger.cs#L19-L179)
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [PerformanceMonitor.cs:1-140](file://src/SiliconLife.Core/Runtime/PerformanceMonitor.cs#L1-L140)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 **Section sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [Program.cs (Default):31-373](file://src/SiliconLife.Default/Program.cs#L31-L373)
-- [Program.cs (Fast):32-499](file://src/SiliconLife.Fast/Program.cs#L32-L499)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
-- [ILogger.cs:19-179](file://src/SiliconLife.Core/Logging/ILogger.cs#L19-L179)
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [PerformanceMonitor.cs:1-140](file://src/SiliconLife.Core/Runtime/PerformanceMonitor.cs#L1-L140)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 ## Core Components
-- Core Host runtime: orchestrates service registration, starts the main loop, and manages lifecycle events. It uses a fluent builder to assemble components and a service locator for runtime access.
-- Main Loop: deterministic tick scheduler with watchdog, circuit breaker, and timeout enforcement for tick objects and pre/post callbacks.
-- Service Locator: thread-safe singleton registry for core services and per-being permission managers.
-- Web Hosting: HTTP listener-based web server with router-driven controller dispatch.
-- Plugin System: isolated loading with security scanning, lifecycle hooks, and tool discovery.
-- AI Client Abstraction: pluggable AI clients supporting chat, streaming, and tool calling.
-- Security and Permissions: per-being permission manager with callback, frequency cache, and global ACL.
-- Tools: reflection-based discovery and execution with parameter conversion and memory recording.
-- Storage: modular storage backends with specialized implementations (Default FS, Fast SpeedyPack, SpeedyPack).
+- Service Locator: central registry for core services and per-being permission managers, enabling loose coupling and runtime composition.
+- Core Host and Builder: fluent builder constructs the host, registers services, starts MainLoop, and coordinates lifecycle events.
+- Main Loop: deterministic tick scheduler with watchdog, timeouts, and circuit breaker protection for stability.
+- Tool Manager: reflection-based discovery and permission-filtered execution of tools with schema-driven AI integration.
+- Plugin Loader: secure, metadata-driven plugin loading with capability declarations and safety scans.
+- AI Client Factory: pluggable factory interface for creating AI clients with dynamic configuration metadata and options.
+- Configuration: thread-safe singleton configuration manager with JSON serialization and converters.
 
 **Section sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
 
 ## Architecture Overview
 The system follows a layered architecture:
-- Runtime Layer: CoreHost and MainLoop manage lifecycle and deterministic scheduling.
-- Service Layer: ServiceLocator centralizes service access and per-being permission managers.
-- Web Layer: WebHost hosts HTTP endpoints routed to controllers.
-- Plugin Layer: PluginLoader scans and loads plugins in isolation with security checks.
-- AI Layer: IAIClient abstraction enables pluggable AI providers.
-- Storage Layer: Modular storage backends enable different performance and durability characteristics.
+- Core provides runtime, services, configuration, AI interfaces, tools, and plugins
+- Common provides AI client factories and tool implementations
+- App provides web UI, controllers, and IM integrations
+- Default and Fast are deployment variants with different UI and storage backends
+- Speedy provides high-performance storage and a manager application
 
 ```mermaid
 graph TB
-CH["CoreHost"] --> ML["MainLoop"]
-CH --> SL["ServiceLocator"]
-SL --> PM["PermissionManager"]
-SL --> TM["ToolManager"]
-SL --> IA["IAIClient"]
-IA --> DS["DashScopeClient"]
-CH --> WH["WebHost"]
-WH --> RT["Router"]
-CH --> PL["PluginLoader"]
-PL --> TM
+subgraph "Default Deployment"
+DEF["Default Program"]
+FS["FileSystemStorage"]
+FST["FileSystemTimeStorage"]
+FSWNS["FileSystemWorkNoteStorage"]
+end
+subgraph "Fast Deployment"
+FAST["Fast Program"]
+SP["SpeedyStorage"]
+SPTS["SpeedyTimeStorage"]
+SPWNS["SpeedyWorkNoteStorage"]
+end
+CORE["Core Services<br/>ServiceLocator<br/>CoreHost<br/>MainLoop"]
+COMMON["Common AI Factories<br/>DashScopeClientFactory<br/>OllamaClientFactory"]
+APP["App Web/UI<br/>Controllers<br/>IM"]
+DEF --> CORE
+DEF --> APP
+DEF --> FS
+DEF --> FST
+DEF --> FSWNS
+FAST --> CORE
+FAST --> APP
+FAST --> SP
+FAST --> SPTS
+FAST --> SPWNS
+CORE --> COMMON
 ```
 
 **Diagram sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
 
 ## Detailed Component Analysis
 
-### Core Host Runtime and Main Loop
-- CoreHostBuilder constructs the CoreHost by setting configuration, storage, chat system, audit logger, global ACL, IM provider, IM manager, silicon being factory, dynamic loader, token usage audit manager, stream cancellation manager, and optional plugin directory. It then builds and returns a CoreHost instance.
-- CoreHost registers services into ServiceLocator, starts MainLoop, notifies plugin loaders, and optionally starts IMManager. It supports graceful shutdown by signaling cancellation, stopping the loop, awaiting IM manager, clearing the service locator, and unloading plugins.
-- MainLoop runs a dedicated thread with a background watchdog thread. It maintains a sorted list of TickObject instances by priority, executes pre/post callbacks, ticks the SiliconBeingManager directly, and iterates registered tick objects with per-object timeouts and circuit breaker protection. It uses temporary threads for tick execution with cooperative cancellation and timeout enforcement.
-
-```mermaid
-sequenceDiagram
-participant Builder as "CoreHostBuilder"
-participant Host as "CoreHost"
-participant SL as "ServiceLocator"
-participant ML as "MainLoop"
-participant PL as "PluginLoader"
-Builder->>Host : Build()
-Host->>SL : Register services
-Host->>ML : SetConfig + Start()
-Host->>PL : LoadAll + Register
-Host->>ML : NotifyAllStarted
-Host->>Host : StopAsync()
-Host->>ML : Stop()
-Host->>PL : NotifyAllStopping + UnloadAll
-Host->>SL : Clear()
-```
-
-**Diagram sources**
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-
-**Section sources**
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-
 ### Service Locator Pattern
-- ServiceLocator is a thread-safe singleton registry keyed by type. It exposes typed getters for core services and factories for storage/time/worknote, and maintains per-being PermissionManager instances. It supports registration, retrieval, and clearing.
+The Service Locator centralizes service registration and retrieval, enabling:
+- Singleton access to core services (e.g., ChatSystem, IMManager, SiliconBeingManager)
+- Per-being PermissionManager registry
+- Tool assembly registration for reflection-based discovery
+- Thread-safe operations with internal locking
 
 ```mermaid
 classDiagram
 class ServiceLocator {
-+Instance ServiceLocator
++Instance
 +Register(service)
 +Get<T>()
-+Clear()
 +RegisterPermissionManager(beingId, manager)
 +GetPermissionManager(beingId)
-+UnregisterPermissionManager(beingId)
++RegisterToolAssembly(assembly)
++ToolAssemblies
++Clear()
 }
+class CoreHost {
++StartAsync()
++StopAsync()
+}
+class CoreHostBuilder {
++SetConfig(config)
++SetStorage(storage)
++SetChatSystem(chatSystem)
++SetIMManager(imManager)
++SetBeingFactory(factory)
++SetDynamicBeingLoader(loader)
++SetTokenUsageAuditManager(manager)
++SetStreamCancellationManager(manager)
++SetPluginDirectory(path)
++Build()
+}
+ServiceLocator <.. CoreHost : "registers services"
+CoreHost ..> CoreHostBuilder : "constructed by"
 ```
 
 **Diagram sources**
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
 
 **Section sources**
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
 
-### Web Application Layer
-- WebHost wraps HttpListener, binds to a configurable port, and routes requests through Router. It handles startup/shutdown with proper exception handling and response status reporting.
-- Router is constructed by the web host and populated with controllers during application initialization. Controllers are registered and invoked by the router.
+### Runtime Lifecycle Management
+The lifecycle spans initialization, startup, steady-state operation, and shutdown:
+- Program initializes logging, configuration, storage factories, and services
+- CoreHostBuilder composes components and CoreHost registers them into ServiceLocator
+- CoreHost starts MainLoop, registers tick objects, and notifies plugins
+- MainLoop executes periodic ticks with watchdog, timeouts, and circuit breaker
+- Shutdown stops web host, CoreHost, unloads plugins, and clears ServiceLocator
 
 ```mermaid
 sequenceDiagram
-participant App as "Program"
-participant WH as "WebHost"
-participant RT as "Router"
-participant Ctrl as "Controllers"
-App->>WH : StartAsync()
-WH->>WH : ListenAsync()
-WH->>RT : HandleRequest(context)
-RT->>Ctrl : Dispatch
-Ctrl-->>RT : ViewModel/Result
-RT-->>WH : Response
-WH-->>App : Running
+participant P as "Program"
+participant CHB as "CoreHostBuilder"
+participant CH as "CoreHost"
+participant SL as "ServiceLocator"
+participant ML as "MainLoop"
+participant PL as "PluginLoader"
+P->>SL : Register TypeRegistry, ObjectFactory
+P->>PL : LoadAll()
+P->>CHB : Set components
+CHB-->>P : Build()
+P->>CH : StartAsync()
+CH->>SL : Register services
+CH->>ML : Start()
+CH->>PL : NotifyAllStarted()
+P->>P : Run until exit
+P->>CH : StopAsync()
+CH->>ML : Stop()
+CH->>SL : Clear()
+CH->>PL : NotifyAllStopping()/UnloadAll()
 ```
 
 **Diagram sources**
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [Program.cs (Default):219-272](file://src/SiliconLife.Default/Program.cs#L219-L272)
-- [Program.cs (Fast):254-319](file://src/SiliconLife.Fast/Program.cs#L254-L319)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
 
 **Section sources**
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [Program.cs (Default):219-272](file://src/SiliconLife.Default/Program.cs#L219-L272)
-- [Program.cs (Fast):254-319](file://src/SiliconLife.Fast/Program.cs#L254-L319)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
 
-### Plugin System and Tool Integration
-- PluginLoader scans plugin directories, performs security scanning (forbidden namespaces, types, members, IL strings), and loads plugins in isolated contexts. It supports lifecycle notifications (OnLoad, OnStart, OnStop, OnUnload) and tool discovery via ToolManager.
-- ToolManager discovers ITool implementations via reflection, honors [SiliconManagerOnly] filtering, and executes tools with parameter conversion and memory recording.
+### Plugin Architecture and Security
+Plugins are loaded from a directory, scanned for security, and notified of lifecycle events:
+- LoadAll enumerates subdirectories and loads plugin assemblies
+- Security scan validates TypeRefs, ExportedTypes, MemberRefs, unsafe markers, and IL strings
+- Plugin capability declarations relax certain scan rules
+- OnLoad/OnStart/OnStop/OnUnload hooks enable plugin lifecycle integration
 
 ```mermaid
 flowchart TD
-Start(["PluginLoader.LoadAll"]) --> ScanDirs["Scan plugin directories"]
-ScanDirs --> PreScan["Pre-scan: security rules"]
-PreScan --> |Pass| Isolate["Isolated load via AssemblyLoadContext"]
-PreScan --> |Fail| Reject["Reject plugin"]
-Isolate --> Instantiate["Instantiate IPlugin"]
-Instantiate --> NotifyStart["Notify OnStart"]
-NotifyStart --> DiscoverTools["ToolManager.ScanAllPluginAssemblies"]
-DiscoverTools --> RegisterTools["Register ITool implementations"]
-Reject --> End(["Done"])
-RegisterTools --> End
+Start(["LoadAll"]) --> CheckDir["Check plugin directory exists"]
+CheckDir --> ForEachSub["For each subdirectory"]
+ForEachSub --> FindDLL["Find plugin DLL"]
+FindDLL --> Scan["ScanForbidddenReferences<br/>TypeRef/ExportedType/MemberRef/Unsafe/ILString"]
+Scan --> Passed{"Scan passed?"}
+Passed --> |No| Reject["Reject plugin"]
+Passed --> |Yes| CreateCtx["Create Collectible AssemblyLoadContext"]
+CreateCtx --> LoadAsm["Load assembly"]
+LoadAsm --> FindImpl["Find IPlugin implementation"]
+FindImpl --> Notify["OnLoad()"]
+Notify --> Register["Register with PluginLoader"]
+Register --> End(["Ready"])
 ```
 
 **Diagram sources**
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
 
 **Section sources**
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [architecture.md:654-710](file://docs/en/architecture.md#L654-L710)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
 
-### AI Client Integration
-- IAIClient defines the contract for AI clients, including chat, async chat, streaming chat, and generation methods. DashScopeClient implements the interface with OpenAI-compatible request/response mapping, tool call support, streaming parsing, rate control, and retry logic.
+### AI Client Factory System
+The AI client factory abstraction enables pluggable AI providers:
+- IAIClientFactory defines CreateClient and metadata/options APIs
+- DashScopeClientFactory and OllamaClientFactory implement provider-specific logic
+- Factories supply localized configuration metadata and dynamic options
 
 ```mermaid
 classDiagram
-class IAIClient {
-+string Endpoint
-+string DefaultModel
-+bool? StreamingMode
-+Chat(request)
-+ChatAsync(request)
-+ChatStreamAsync(request, cancellationToken)
-+Chat(userMessage)
-+ChatAsync(userMessage)
-+Chat(systemPrompt, userMessage)
-+ChatAsync(systemPrompt, userMessage)
-+Generate(prompt)
-+GenerateAsync(prompt)
-+Generate(systemPrompt, prompt)
-+GenerateAsync(systemPrompt, prompt)
+class IAIClientFactory {
+<<interface>>
++CreateClient(config) IAIClient
++GetConfigKeysMetadata(language) Dictionary
++GetConfigKeyOptions(key, config, language) Dictionary
 }
-class DashScopeClient {
-+Endpoint
-+DefaultModel
-+StreamingMode
-+Chat(...)
-+ChatAsync(...)
-+ChatStreamAsync(...)
-+Generate(...)
+class DashScopeClientFactory {
++CreateClient(config) IAIClient
++GetConfigKeysMetadata(language) Dictionary
++GetConfigKeyOptions(key, config, language) Dictionary
 }
-IAIClient <|.. DashScopeClient
+class OllamaClientFactory {
++CreateClient(config) IAIClient
++GetConfigKeysMetadata(language) Dictionary
++GetConfigKeyOptions(key, config, language) Dictionary
+}
+IAIClientFactory <|.. DashScopeClientFactory
+IAIClientFactory <|.. OllamaClientFactory
 ```
 
 **Diagram sources**
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
 
 **Section sources**
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
 
-### Storage Backends and Performance
-- Default implementation uses file system storage for general and time-series data.
-- Fast implementation uses SpeedyPack for storage, time-series, and work notes, enabling compact transactions and crash-consistent writes.
-- SpeedyPack provides atomic write operations via IPackTransaction, write-ahead logging, directory map, entry cache, and compact operations.
+### Tool Registration and Execution
+ToolManager supports:
+- Reflection-based discovery of ITool implementations
+- ToolAction-level permission filtering and schema filtering
+- Execution with caller identity, parameter conversion, and memory recording
+- Scenario-based tool definition retrieval
 
 ```mermaid
-classDiagram
-class SpeedyPack {
-+Open(filePath, options)
-+Create(filePath, options)
-+Write(path, data)
-+Write~T~(path, value)
-+Read~T~(path)
-+Delete(path)
-+BeginTransaction()
-+FlushAsync()
-+CompactAsync()
-+Dispose()
-}
+sequenceDiagram
+participant TM as "ToolManager"
+participant SL as "ServiceLocator"
+participant PL as "PluginLoader"
+participant T as "ITool"
+TM->>SL : GetService<PluginLoader>()
+SL-->>TM : PluginLoader
+TM->>PL : Plugins
+PL-->>TM : IPlugin[]
+TM->>PL : ScanAssembly(plugin.GetType().Assembly)
+TM->>T : Execute(callerId, parameters)
+T-->>TM : ToolResult
+TM->>TM : RecordToolExecutionToMemory()
 ```
 
 **Diagram sources**
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
 
 **Section sources**
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
 
-### Security, Logging, and Permissions
-- Security scanning includes forbidden namespaces, types, members, IL string prefixes, and unsafe markers. Plugins are loaded in isolated contexts and can be unloaded.
-- Logging is centralized via ILogger with multiple providers (console, file, speedy) and categorized by being ID.
-- PermissionManager enforces a multi-tier policy: frequency cache, domain-specific callback, curator IM ask handler, global ACL, and default deny.
+### Dual-Version Deployment Strategy
+Two deployment variants share the same Core and Common layers but differ in UI and storage:
+- Default: console-based with filesystem storage and web UI
+- Fast: desktop UI (Avalonia) with SpeedyPack storage and tray integration
 
 ```mermaid
-flowchart TD
-Req["Permission Request"] --> Cache["UserFrequencyCache"]
-Cache --> |Hit| Audit1["AuditLogger"]
-Cache --> |Miss| Callback["IPermissionCallback"]
-Callback --> |Allowed/Denied| Audit2["AuditLogger"]
-Callback --> |AskUser| Curator{"Is Curator?"}
-Curator --> |Yes| Ask["IPermissionAskHandler"]
-Ask --> CacheStore["Record to FrequencyCache"]
-CacheStore --> Audit3["AuditLogger"]
-Curator --> |No| Global["GlobalACL"]
-Global --> |Allowed/Denied| Audit4["AuditLogger"]
-Global --> |None| Deny["Default Deny"]
+graph TB
+CORE["Core Services"]
+COMMON["Common AI/Tools"]
+DEF["Default Program"]
+FAST["Fast Program"]
+FS["FileSystemStorage"]
+SP["SpeedyStorage"]
+DEF --> CORE
+DEF --> COMMON
+DEF --> FS
+FAST --> CORE
+FAST --> COMMON
+FAST --> SP
 ```
 
 **Diagram sources**
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [ILogger.cs:19-179](file://src/SiliconLife.Core/Logging/ILogger.cs#L19-L179)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
 
 **Section sources**
-- [ILogger.cs:19-179](file://src/SiliconLife.Core/Logging/ILogger.cs#L19-L179)
-- [PermissionManager.cs:27-237](file://src/SiliconLife.Core/Security/PermissionManager.cs#L27-L237)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 ## Dependency Analysis
-- CoreHost depends on CoreHostBuilder for composition and ServiceLocator for service registration. It starts MainLoop and optionally IMManager.
-- MainLoop depends on TickObject registrations, SiliconBeingManager, and configuration for timeouts and watchdog behavior.
-- ServiceLocator depends on LogManager for logging and stores core services and per-being permission managers.
-- WebHost depends on Router and HttpListener for request handling.
-- PluginLoader depends on reflection metadata scanning and AssemblyLoadContext for isolation.
-- ToolManager depends on ServiceLocator to discover PluginLoader and scan plugin assemblies.
+The following diagram highlights key dependencies among core components:
 
 ```mermaid
 graph LR
-CH["CoreHost"] --> CHB["CoreHostBuilder"]
-CH --> SL["ServiceLocator"]
+SL["ServiceLocator"] --> CH["CoreHost"]
+CHB["CoreHostBuilder"] --> CH
 CH --> ML["MainLoop"]
-CH --> WH["WebHost"]
-WH --> RT["Router"]
-SL --> PM["PermissionManager"]
-SL --> TM["ToolManager"]
-SL --> IA["IAIClient"]
-IA --> DS["DashScopeClient"]
+CH --> TM["ToolManager"]
 CH --> PL["PluginLoader"]
-PL --> TM
+CH --> CFG["Config"]
+TM --> IT["ITool"]
+IF["IAIClientFactory"] --> DSF["DashScopeClientFactory"]
+IF --> OF["OllamaClientFactory"]
+DEF["Default Program"] --> CHB
+FAST["Fast Program"] --> CHB
 ```
 
 **Diagram sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 **Section sources**
-- [CoreHost.cs:22-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L22-L169)
-- [CoreHostBuilder.cs:21-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L21-L192)
-- [ServiceLocator.cs:20-162](file://src/SiliconLife.Core/ServiceLocator.cs#L20-L162)
-- [MainLoop.cs:18-375](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L18-L375)
-- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
-- [PluginLoader.cs:22-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L22-L770)
-- [ToolManager.cs:24-430](file://src/SiliconLife.Core/Tools/ToolManager.cs#L24-L430)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [DashScopeClient.cs:97-835](file://src/SiliconLife.Common/AI/DashScopeClient.cs#L97-L835)
+- [ServiceLocator.cs:1-206](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L206)
+- [CoreHost.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L192)
+- [CoreHostBuilder.cs:1-192](file://src/SiliconLife.Core/Runtime/CoreHostBuilder.cs#L1-L192)
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
+- [IAIClientFactory.cs:1-59](file://src/SiliconLife.Core/AI/IAIClientFactory.cs#L1-L59)
+- [DashScopeClientFactory.cs:1-224](file://src/SiliconLife.Common/AI/DashScopeClientFactory.cs#L1-L224)
+- [OllamaClientFactory.cs:1-166](file://src/SiliconLife.Common/AI/OllamaClientFactory.cs#L1-L166)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 ## Performance Considerations
-- MainLoop uses a dedicated thread with a watchdog to detect hangs and restart the main thread if needed. Each tick executes within a timeout with a temporary worker thread and cooperative cancellation.
-- ToolManager converts JSON values to native types efficiently and records tool execution outcomes to memory for observability.
-- SpeedyPack provides asynchronous writes, write-ahead logging, and compact operations to maintain performance and durability.
-- DashScopeClient implements rate control and retry logic to handle server-side throttling and transient failures.
+- MainLoop watchdog prevents hangs by interrupting and restarting the main thread when heartbeat is missing beyond a timeout threshold
+- Circuit breaker protects slow tick objects by skipping them after consecutive timeouts and cooling them down
+- PerformanceMonitor records rolling statistics for named operations, supporting targeted optimization
+- Dual deployment variants offer different storage backends: filesystem (Default) and SpeedyPack (Fast), enabling performance tuning per environment
 
-[No sources needed since this section provides general guidance]
+**Section sources**
+- [MainLoop.cs:1-399](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L1-L399)
+- [PerformanceMonitor.cs:1-140](file://src/SiliconLife.Core/Runtime/PerformanceMonitor.cs#L1-L140)
+- [Program.cs (Default):1-396](file://src/SiliconLife.Default/Program.cs#L1-L396)
+- [Program.cs (Fast):1-585](file://src/SiliconLife.Fast/Program.cs#L1-L585)
 
 ## Troubleshooting Guide
-- Web server startup failures: WebHost logs detailed errors when binding to ports and provides guidance to run with elevated privileges or reserve the port.
-- Plugin loading failures: PluginLoader logs security violations and unload attempts; review forbidden namespaces/types/members and ensure whitelisted dependencies.
-- Permission denials: PermissionManager audits decisions; verify frequency cache, callback rules, curator ask handler, and global ACL configuration.
-- Logging: Configure multiple providers via LogManager and adjust minimum levels for targeted diagnostics.
+- Plugin loading failures: review forbidden references and capability declarations; ensure only one IPlugin implementation per plugin directory
+- Tool execution errors: check ToolManager permission filtering and action enum filtering; verify ToolActionPermissionConfig
+- Configuration issues: use Config singleton to load/save/reload configuration safely with ReaderWriterLockSlim
+- Performance problems: inspect PerformanceMonitor records and adjust tick timeouts or circuit breaker thresholds
 
 **Section sources**
-- [WebHost.cs:39-94](file://src/SiliconLife.App/Web/WebHost.cs#L39-L94)
-- [PluginLoader.cs:447-521](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L447-L521)
-- [PermissionManager.cs:127-178](file://src/SiliconLife.Core/Security/PermissionManager.cs#L127-L178)
-- [ILogger.cs:19-179](file://src/SiliconLife.Core/Logging/ILogger.cs#L19-L179)
+- [PluginLoader.cs:1-976](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L976)
+- [ToolManager.cs:1-741](file://src/SiliconLife.Core/Tools/ToolManager.cs#L1-L741)
+- [Config.cs:1-200](file://src/SiliconLife.Core/Config/Config.cs#L1-L200)
+- [PerformanceMonitor.cs:1-140](file://src/SiliconLife.Core/Runtime/PerformanceMonitor.cs#L1-L140)
 
 ## Conclusion
-Silicon Life Collective employs a modular, layered architecture centered on a deterministic runtime (CoreHost + MainLoop), a service locator for runtime services, and a web application layer with isolated plugin loading and security scanning. The system integrates AI clients, permission management, tool execution, and pluggable storage backends. Specialized implementations (Default, Fast, Speedy) demonstrate scalability and performance trade-offs, while cross-cutting concerns (logging, security, monitoring) are addressed through dedicated components and patterns.
-
-[No sources needed since this section summarizes without analyzing specific files]
+Silicon Life Collective employs a robust layered architecture with a central Service Locator, a deterministic MainLoop with watchdog and circuit breaker, and a flexible plugin system with strong security guarantees. The dual deployment strategy (Default and Fast) demonstrates scalable adaptation to different environments, while the AI client factory and tool management systems enable extensible AI integration. Cross-cutting concerns such as security, monitoring, and performance are addressed through dedicated components and patterns.
 
 ## Appendices
+- Security scanning rules include namespace and type blacklists, member-level restrictions, unsafe markers, and IL string prefixes
+- Configuration supports JSON serialization with custom converters and thread-safe access
+- Tool schema filtering ensures AI sees only permitted actions per being’s permissions
 
-### Technology Stack and Extension Points
-- Technology stack: C#, .NET, HttpListener, MessagePack, JSON, Windows Forms (Fast), AssemblyLoadContext isolation.
-- Extension points:
-  - Service registration via ServiceLocator.
-  - Plugin system with IPlugin lifecycle and ITool discovery.
-  - AI client abstraction via IAIClient.
-  - Storage factories via ServiceLocator registrations.
-  - Permission callback customization and global ACL configuration.
-
-**Section sources**
-- [ServiceLocator.cs:75-107](file://src/SiliconLife.Core/ServiceLocator.cs#L75-L107)
-- [PluginLoader.cs:114-144](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L114-L144)
-- [IAIClient.cs:19-123](file://src/SiliconLife.Core/AI/IAIClient.cs#L19-L123)
-- [PermissionManager.cs:98-112](file://src/SiliconLife.Core/Security/PermissionManager.cs#L98-L112)
-
-### Deployment Topology and Scalability
-- Default implementation: console-hosted with file system storage.
-- Fast implementation: console-hosted with SpeedyPack storage and Windows Forms tray.
-- Scalability considerations:
-  - Use MainLoop priorities and circuit breakers to protect long-running tasks.
-  - Employ plugin isolation to contain third-party code risks.
-  - Choose storage backends based on performance and durability requirements (FS vs. SpeedyPack).
-  - Monitor token usage and audit logs for cost control and compliance.
-
-**Section sources**
-- [Program.cs (Default):45-193](file://src/SiliconLife.Default/Program.cs#L45-L193)
-- [Program.cs (Fast):46-212](file://src/SiliconLife.Fast/Program.cs#L46-L212)
-- [MainLoop.cs:250-308](file://src/SiliconLife.Core/Runtime/MainLoop.cs#L250-L308)
-- [SpeedyPack.cs:37-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L37-L576)
+[No sources needed since this section summarizes without analyzing specific files]

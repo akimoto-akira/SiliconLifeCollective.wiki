@@ -2,17 +2,26 @@
 
 <cite>
 **Referenced Files in This Document**
-- [ServiceLocator.cs](file://src/SiliconLife.Core/ServiceLocator.cs)
-- [CoreHost.cs](file://src/SiliconLife.Core/Runtime/CoreHost.cs)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
 - [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
-- [Program.cs (Default)](file://src/SiliconLife.Default/Program.cs)
-- [Program.cs (Fast)](file://src/SiliconLife.Fast/Program.cs)
-- [DefaultConfigData.cs (Default)](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
-- [DefaultConfigData.cs (Fast)](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs)
-- [ConfigDataBase.cs](file://src/SiliconLife.Core/Config/ConfigDataBase.cs)
-- [ConfigDataBaseConverter.cs](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs)
-- [IStorage.cs](file://src/SiliconLife.Core/Storage/IStorage.cs)
-- [SpeedyPack.cs](file://src/SiliconLife.Speedy/SpeedyPack.cs)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
+- [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md)
+- [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
+- [04-SafeSystemIO Plugin.cs](file://PluginDemo/04-SafeSystemIO/Plugin.cs)
+- [05-WorkflowPlugin Plugin.cs](file://PluginDemo/05-WorkflowPlugin/Plugin.cs)
+- [07-ForbiddenFileIO Plugin.cs](file://PluginDemo/07-ForbiddenFileIO/Plugin.cs)
+- [08-ForbiddenNetwork Plugin.cs](file://PluginDemo/08-ForbiddenNetwork/Plugin.cs)
+- [09-ForbiddenProcess Plugin.cs](file://PluginDemo/09-ForbiddenProcess/Plugin.cs)
+- [10-ForbiddenReflection Plugin.cs](file://PluginDemo/10-ForbiddenReflection/Plugin.cs)
+- [12-ForbiddenStringBypass Plugin.cs](file://PluginDemo/12-ForbiddenStringBypass/Plugin.cs)
 </cite>
 
 ## Table of Contents
@@ -25,390 +34,453 @@
 7. [Performance Considerations](#performance-considerations)
 8. [Troubleshooting Guide](#troubleshooting-guide)
 9. [Conclusion](#conclusion)
+10. [Appendices](#appendices)
 
 ## Introduction
-This document explains the Plugin System architecture that powers the application. The system is designed around a modular runtime where functionality is separated into distinct assemblies:
-- Core (runtime): Host lifecycle, service registration, and orchestration
-- App (web interface): Web server, controllers, views, and skins
-- Common (shared utilities): AI clients, tools, localization, and shared components
-- Specialized implementations: Default, Fast, and Speedy, each providing alternative storage backends and configurations
-
-The Plugin System enables dynamic loading of plugins from a dedicated directory, enforcing strict security scanning and isolation via a custom AssemblyLoadContext. Plugins integrate with the host through a lifecycle (OnLoad, OnStart, OnStop, OnUnload) and can register services into the central ServiceLocator. The configuration system supports pluggable implementations (Default vs Fast) and polymorphic deserialization to switch between storage backends and behaviors.
+This document explains the plugin system architecture, focusing on secure plugin loading, dynamic compilation, and extensibility. It covers the IPlugin interface contract, PluginLoader security measures, and the dynamic compilation pipeline using Roslyn. It details the plugin lifecycle from discovery to activation, including security sandboxing and permission validation. It also describes the relationship between plugins and the main application, including service registration and inter-plugin communication, and provides practical examples, deployment guidance, and troubleshooting tips.
 
 ## Project Structure
-The repository organizes the system by functional domains and implementations:
-- Core runtime and contracts live under SiliconLife.Core
-- Specialized implementations live under SiliconLife.Default, SiliconLife.Fast, and SiliconLife.Speedy
-- Shared utilities and cross-cutting concerns live under SiliconLife.Common
-- App web stack lives under SiliconLife.App
+The plugin system spans two primary areas:
+- Core plugin contracts and loaders under src/SiliconLife.Core/Plugins
+- Dynamic compilation and security scanning under src/SiliconLife.Core/Compilation
+- Example plugins under PluginDemo
 
 ```mermaid
 graph TB
-subgraph "Core"
-SL["ServiceLocator.cs"]
-CH["CoreHost.cs"]
-PL["PluginLoader.cs"]
-CFG["ConfigDataBase.cs"]
-CDF["ConfigDataBaseConverter.cs"]
-IST["IStorage.cs"]
+subgraph "Core Plugins"
+IPlugin["IPlugin.cs"]
+Loader["PluginLoader.cs"]
+Types["ITypeRegistry.cs"]
+Objects["IObjectFactory.cs"]
+ObjImpl["ObjectFactory.cs"]
+Cap["Capability.cs"]
+Attr["PluginCapabilityAttribute.cs"]
 end
-subgraph "Default Implementation"
-PD["Program.cs (Default)"]
-DCD["DefaultConfigData.cs (Default)"]
+subgraph "Dynamic Compilation"
+SecScan["SecurityScanner.cs"]
+DynExec["DynamicCompilationExecutor.cs"]
+CompCore["CompilationCore.cs"]
+DynBeing["DynamicBeingLoader.cs"]
 end
-subgraph "Fast Implementation"
-PF["Program.cs (Fast)"]
-FCD["DefaultConfigData.cs (Fast)"]
+subgraph "Examples"
+DemoMin["01-MinimalPlugin/Plugin.cs"]
+DemoIO["04-SafeSystemIO/Plugin.cs"]
+DemoWF["05-WorkflowPlugin/Plugin.cs"]
+DemoFIO["07-ForbiddenFileIO/Plugin.cs"]
+DemoNet["08-ForbiddenNetwork/Plugin.cs"]
+DemoProc["09-ForbiddenProcess/Plugin.cs"]
+DemoRefl["10-ForbiddenReflection/Plugin.cs"]
+DemoStr["12-ForbiddenStringBypass/Plugin.cs"]
 end
-subgraph "Speedy Backend"
-SP["SpeedyPack.cs"]
-end
-PD --> CH
-PF --> CH
-CH --> SL
-CH --> PL
-PD --> DCD
-PF --> FCD
-DCD --> CFG
-FCD --> CFG
-CDF --> CFG
-IST --> PD
-IST --> PF
-SP --> PF
+Loader --> IPlugin
+Loader --> Cap
+Loader --> Attr
+DynExec --> CompCore
+DynExec --> SecScan
+DynBeing --> CompCore
+DynBeing --> SecScan
+Objects --> ObjImpl
+Types --> Objects
+DemoMin --> IPlugin
+DemoIO --> IPlugin
+DemoWF --> IPlugin
+DemoFIO --> IPlugin
+DemoNet --> IPlugin
+DemoProc --> IPlugin
+DemoRefl --> IPlugin
+DemoStr --> IPlugin
 ```
 
 **Diagram sources**
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
+- [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
+- [04-SafeSystemIO Plugin.cs](file://PluginDemo/04-SafeSystemIO/Plugin.cs)
+- [05-WorkflowPlugin Plugin.cs](file://PluginDemo/05-WorkflowPlugin/Plugin.cs)
+- [07-ForbiddenFileIO Plugin.cs](file://PluginDemo/07-ForbiddenFileIO/Plugin.cs)
+- [08-ForbiddenNetwork Plugin.cs](file://PluginDemo/08-ForbiddenNetwork/Plugin.cs)
+- [09-ForbiddenProcess Plugin.cs](file://PluginDemo/09-ForbiddenProcess/Plugin.cs)
+- [10-ForbiddenReflection Plugin.cs](file://PluginDemo/10-ForbiddenReflection/Plugin.cs)
+- [12-ForbiddenStringBypass Plugin.cs](file://PluginDemo/12-ForbiddenStringBypass/Plugin.cs)
 
 **Section sources**
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
+- [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md)
+- [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
 
 ## Core Components
-- ServiceLocator: Central registry for services and per-being permission managers. Provides thread-safe registration and retrieval, and exposes typed getters for major subsystems.
-- CoreHost: Builds and runs the host, registering services, starting the main loop, and coordinating plugin lifecycle notifications and unloading.
-- PluginLoader: Discovers plugin directories, performs security scans, loads plugins into isolated contexts, and notifies them of host lifecycle events.
-- Config system: Abstract ConfigDataBase with polymorphic converter, enabling implementations like Default and Fast to persist and load configuration differently.
-- Storage interfaces: IStorage defines a generic key-value abstraction; specialized implementations are provided by Default and Fast, with Speedy offering a high-performance pack format.
+- IPlugin: Defines the plugin contract with lifecycle hooks and localization-aware metadata.
+- PluginLoader: Discovers plugin directories, performs security scans, loads assemblies into isolated contexts, validates capabilities, and invokes lifecycle hooks.
+- ITypeRegistry and IObjectFactory: Provide controlled, explicit registration and instantiation mechanisms to replace unsafe reflection and Activator patterns.
+- ObjectFactory: Thread-safe implementation of IObjectFactory with automatic factory generation.
+- Capability and PluginCapabilityAttribute: Define and declare runtime capabilities that relax specific security rules during scanning.
+- DynamicCompilationExecutor and CompilationCore: Provide Roslyn-based in-memory compilation with pre-compilation security scanning and controlled references.
+- SecurityScanner: Static source-code scanning and assembly reference validation for dynamic compilation.
+- DynamicBeingLoader: Manages encryption, compilation, and persistence of custom silicon being code and permission callbacks.
 
 **Section sources**
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
 
 ## Architecture Overview
-The Plugin System is layered:
-- Host layer (CoreHost) orchestrates startup, service registration, and plugin lifecycle
-- Plugin layer (PluginLoader) discovers, validates, and loads plugins into isolated contexts
-- Implementation layer (Default/Fast) initializes services and storage backends
-- Configuration layer (ConfigDataBase + converter) enables pluggable config persistence
-- Storage layer (IStorage + implementations) abstracts persistence
+The plugin system separates concerns across discovery, security, isolation, and lifecycle management. Plugins are discovered from plugin directories, scanned for forbidden constructs, loaded into collectible contexts, and then initialized through lifecycle hooks. Dynamic compilation is gated by security scanners and constrained references, ensuring safe in-memory compilation.
 
 ```mermaid
 sequenceDiagram
-participant Host as "CoreHost"
-participant SL as "ServiceLocator"
-participant PL as "PluginLoader"
-participant Ctx as "PluginLoadContext"
-participant Impl as "Implementation (Default/Fast)"
-participant Store as "Storage Backend"
-Impl->>Host : Build CoreHost with services
-Host->>SL : Register services (ChatSystem, IMManager, etc.)
-Host->>PL : Create PluginLoader(pluginDir)
-PL->>PL : LoadAll() discover subdirs
-PL->>Ctx : Create isolated context
-PL->>Ctx : Load assembly
-PL->>PL : Find IPlugin impl
-PL->>PL : Instantiate and OnLoad()
-Host->>PL : NotifyAllStarted()
-PL->>PL : OnStart() for each plugin
-Impl->>Store : Initialize storage factories
-Impl->>SL : Register storage factories
-Host-->>Impl : StartAsync completed
+participant Host as "Host"
+participant Loader as "PluginLoader"
+participant FS as "File System"
+participant Scanner as "Security Scanner"
+participant ALContext as "AssemblyLoadContext"
+participant Plugin as "IPlugin"
+Host->>Loader : LoadAll()
+Loader->>FS : Enumerate plugin directories
+loop For each plugin dir
+Loader->>FS : Locate *.dll
+Loader->>Scanner : Scan PE metadata and IL
+Scanner-->>Loader : Pass/Fail + violations
+alt Pass
+Loader->>ALContext : Create collectible context
+Loader->>ALContext : Load assembly
+ALContext-->>Loader : Assembly
+Loader->>Plugin : Instantiate IPlugin
+Loader->>Plugin : OnLoad()
+Loader-->>Host : Loaded plugin
+else Fail
+Loader-->>Host : Reject plugin (violation logs)
+end
+end
 ```
 
 **Diagram sources**
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
 
 ## Detailed Component Analysis
 
-### Plugin Loading and Lifecycle
-- Discovery: PluginLoader scans a plugins directory and expects a subdirectory named like the target assembly (e.g., MyPlugin/MyPlugin.dll).
-- Security: The loader performs a comprehensive metadata scan across TypeRef, ExportedType, MemberRef, attributes, and IL string heap to detect forbidden namespaces/types/members and unsafe markers.
-- Isolation: Each plugin is loaded into a PluginLoadContext that prefers shared assemblies from the main context and falls back to plugin-local dependencies.
-- Lifecycle: After successful load, plugins receive OnLoad; CoreHost triggers NotifyAllStarted and NotifyAllStopping; finally, OnUnload is invoked and contexts are disposed.
+### IPlugin Contract and Lifecycle
+- Responsibilities: Provide identity, localization-aware metadata, and lifecycle hooks.
+- Lifecycle order: OnLoad → OnStart → [running] → OnStop → OnUnload.
+- Discovery: Hosts call lifecycle methods in a strict sequence; plugins must be prepared for cross-plugin interactions during OnStart.
 
 ```mermaid
 flowchart TD
-Start(["LoadAll()"]) --> CheckDir["Check plugin directory exists"]
-CheckDir --> |No| Warn["Log warning and return"]
-CheckDir --> |Yes| Iterate["Iterate subdirectories"]
-Iterate --> FindDLL["Find *.dll matching subdir name"]
-FindDLL --> |None| Skip["Warn and skip directory"]
-FindDLL --> Scan["Scan for forbidden refs and markers"]
-Scan --> |Fail| Reject["Reject plugin and unload context"]
-Scan --> |Pass| LoadCtx["Create PluginLoadContext"]
-LoadCtx --> LoadAsm["Load assembly"]
-LoadAsm --> FindImpl{"Find IPlugin impl"}
-FindImpl --> |None| Unload["Unload context and skip"]
-FindImpl --> |One| Create["Instantiate plugin"]
-Create --> OnLoad["Call OnLoad()"]
-OnLoad --> Record["Record loaded plugin"]
-Record --> Done(["Done"])
+Start(["Plugin Loaded"]) --> OnLoad["OnLoad()<br/>Validate config, register types"]
+OnLoad --> OnStart["OnStart()<br/>Interact with other plugins, start tasks"]
+OnStart --> Running["Running"]
+Running --> OnStop["OnStop()<br/>Release resources, flush buffers"]
+OnStop --> OnUnload["OnUnload()<br/>Final cleanup"]
+OnUnload --> End(["Unloaded"])
 ```
 
 **Diagram sources**
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md)
 
 **Section sources**
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md)
+- [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
 
-### Service Registration and Factory Patterns
-- ServiceLocator centralizes service registration and retrieval. It exposes typed getters for major subsystems and stores factories for storage backends.
-- Implementations register storage factories for IStorage, ITimeStorage, and IWorkNoteStorage, enabling runtime selection of backends.
-- Example registrations:
-  - Default registers FileSystem-based storage factories
-  - Fast registers Speedy-based storage factories and a relative-path normalization scheme
+### PluginLoader Security and Isolation
+- Directory discovery: Iterates subdirectories under the configured plugin directory and expects a DLL named after the directory or any DLL present.
+- Security scanning:
+  - Whitelisting: Trusted open-source assemblies pass without further checks.
+  - Transitive exemption: TypeRefs from whitelisted assemblies are exempted to avoid false positives.
+  - TypeRef, ExportedType, MemberRef, unsafe markers, and IL string (#US heap) scanning detect forbidden constructs and reflection bypasses.
+  - Capability declarations relax specific rules but do not override undeclarable categories (e.g., P/Invoke, unsafe, dynamic IL, dynamic loading, Windows Registry, Roslyn, dangerous reflection).
+- Assembly isolation: Uses a collectible AssemblyLoadContext to enable unload.
+- Capability auditing: Logs declared capabilities and reasons at load time.
+
+```mermaid
+flowchart TD
+A["LoadPluginFromDirectory"] --> B["Locate DLL"]
+B --> C["Collect Trusted TypeRefs"]
+C --> D["ScanForbiddenReferences"]
+D --> E{"Pass?"}
+E -- No --> F["Reject and log violations"]
+E -- Yes --> G["Create collectible context"]
+G --> H["Load assembly and find IPlugin impl"]
+H --> I["Instantiate plugin"]
+I --> J["Audit capabilities"]
+J --> K["OnLoad()"]
+K --> L["Track LoadedPlugin"]
+```
+
+**Diagram sources**
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+
+**Section sources**
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+
+### Controlled Type and Object Factories
+- ITypeRegistry: Replaces unsafe reflection scanning by requiring explicit registration of types and providing lookup APIs.
+- IObjectFactory: Replaces Activator.CreateInstance with registered factory delegates, enabling controlled instantiation and argument validation.
+- ObjectFactory: Thread-safe implementation with automatic factory generation based on constructor signatures.
 
 ```mermaid
 classDiagram
-class ServiceLocator {
-+Register(service)
-+Get<T>()
-+RegisterPermissionManager(beingId, manager)
-+GetPermissionManager(beingId)
-+Clear()
+class ITypeRegistry {
++RegisterType(type)
++RegisterTypes(types)
++RegisterFromAssembly(assembly, baseType)
++FindType(fullName) Type?
++FindSubtypesOf(baseType) IEnumerable~Type~
++FindImplementationsOf(interfaceType) IEnumerable~Type~
 }
-class IStorage {
-+Read<T>(key) T[]
-+Write<T>(key, data)
-+Exists(key) bool
-+Delete(key)
-+ListKeys(prefix) IEnumerable<string>
+class IObjectFactory {
++RegisterFactory(type, factory)
++RegisterFactory_T_(factory)
++RegisterAutoFactory(type)
++RegisterAutoFactoryFromAssembly(assembly, baseType)
++CreateInstance(type, args) object?
++CreateInstance_T_(args) T?
++IsRegistered(type) bool
 }
-class Default_Program {
-+Register storage factories
-+Initialize services
+class ObjectFactory {
+-Dictionary~Type, Func~object[]~, object~~ _factories
+-object _lock
++RegisterFactory(...)
++RegisterFactory_T_(...)
++RegisterAutoFactory(...)
++RegisterAutoFactoryFromAssembly(...)
++CreateInstance(...)
++CreateInstance_T_(...)
++IsRegistered(...)
 }
-class Fast_Program {
-+Register Speedy storage factories
-+Initialize services
-}
-Default_Program --> ServiceLocator : "registers"
-Fast_Program --> ServiceLocator : "registers"
-ServiceLocator --> IStorage : "stores factories"
+IObjectFactory <|.. ObjectFactory
+ITypeRegistry <|.. ObjectFactory : "complementary safety"
 ```
 
 **Diagram sources**
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
 
 **Section sources**
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+- [ITypeRegistry.cs](file://src/SiliconLife.Core/Plugins/ITypeRegistry.cs)
+- [IObjectFactory.cs](file://src/SiliconLife.Core/Plugins/IObjectFactory.cs)
+- [ObjectFactory.cs](file://src/SiliconLife.Core/Plugins/ObjectFactory.cs)
 
-### Configuration System and Implementation Switching
-- ConfigDataBase defines the contract for configuration, including metadata and persistence hooks.
-- ConfigDataBaseConverter enables polymorphic deserialization keyed by a discriminator field, allowing the system to choose the correct implementation type.
-- DefaultConfigData (Default) persists to a JSON file; DefaultConfigData (Fast) persists to a SpeedyPack-backed registry.
-- Programs register the concrete config type with the converter before initializing Config.Instance.
+### Capabilities and Permission Validation
+- Capability enum defines Network, FileIO, Process, and AI.
+- PluginCapabilityAttribute allows declaring capabilities with human-readable reasons; these are read from PE metadata before scanning and relax corresponding rules.
+- Undeclarable categories remain forbidden regardless of declarations.
+
+```mermaid
+classDiagram
+class Capability {
+<<enum>>
++Network
++FileIO
++Process
++AI
+}
+class PluginCapabilityAttribute {
++Capability Capability
++string Reason
+}
+class PluginLoader {
+-ScanForbiddenReferences(...)
+-ReadDeclaredCapabilities(...)
+}
+PluginCapabilityAttribute --> Capability : "declares"
+PluginLoader --> PluginCapabilityAttribute : "reads metadata"
+PluginLoader --> Capability : "relaxes rules"
+```
+
+**Diagram sources**
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+
+**Section sources**
+- [Capability.cs](file://src/SiliconLife.Core/Plugins/Capability.cs)
+- [PluginCapabilityAttribute.cs](file://src/SiliconLife.Core/Plugins/PluginCapabilityAttribute.cs)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+
+### Dynamic Compilation Pipeline Using Roslyn
+- DynamicCompilationExecutor:
+  - Performs security scanning and assembly reference validation before compilation.
+  - Delegates compilation to CompilationCore.
+  - Supports compiling to base types and IPermissionCallback implementations.
+- CompilationCore:
+  - Provides in-memory compilation with controlled metadata references.
+  - Emits a dynamically linked library and loads it for type selection.
+- SecurityScanner:
+  - Detects dangerous patterns and validates referenced assemblies.
+- DynamicBeingLoader:
+  - Manages encryption, persistence, and compilation of custom silicon being code and permission callbacks.
+  - Validates references and compiles using CompilationCore without repeating security scanning.
 
 ```mermaid
 sequenceDiagram
-participant App as "App Program"
-participant Conv as "ConfigDataBaseConverter"
-participant Cfg as "Config"
-participant Impl as "Concrete ConfigData"
-App->>Conv : RegisterConfigType("Default", typeof(DefaultConfigData))
-App->>Cfg : Initialize(new DefaultConfigData())
-Cfg->>Cfg : LoadConfig()
-Cfg->>Impl : Deserialize with discriminator "Default"
-Impl-->>Cfg : Instance ready
+participant Caller as "Caller"
+participant DynExec as "DynamicCompilationExecutor"
+participant Sec as "SecurityScanner"
+participant Core as "CompilationCore"
+participant Roslyn as "Roslyn Compiler"
+Caller->>DynExec : Compile<TBase>(sourceCode, typeNameHint?)
+DynExec->>Sec : Scan(sourceCode)
+Sec-->>DynExec : SecurityScanResult
+alt Pass
+DynExec->>Core : Compile(sourceCode, typeFilter, refs)
+Core->>Roslyn : Parse + Emit
+Roslyn-->>Core : Assembly bytes
+Core-->>DynExec : CompilationResult
+DynExec-->>Caller : CompilationResult
+else Fail
+DynExec-->>Caller : CompilationResult (failed)
+end
 ```
 
 **Diagram sources**
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
 
 **Section sources**
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
 
-### Storage Backends and Specialized Implementations
-- Default implementation uses filesystem-based storage for general data, time-series chat logs, and work notes.
-- Fast implementation uses SpeedyPack for high-throughput storage, with a registry that manages a single-pack file and optional WAL for crash consistency.
-- Both implementations register storage factories into ServiceLocator, enabling runtime selection of backends.
-
-```mermaid
-classDiagram
-class IStorage {
-+Read<T>(key) T[]
-+Write<T>(key, data)
-+Exists(key) bool
-+Delete(key)
-+ListKeys(prefix) IEnumerable<string>
-}
-class FileSystemStorage
-class FileSystemTimeStorage
-class FileSystemWorkNoteStorage
-class SpeedyPack {
-+Open(filePath, options)
-+Create(filePath, options)
-+Write(path, data)
-+Read<T>(path)
-+Delete(path)
-+FlushAsync()
-+CompactAsync()
-}
-class SpeedyStorage
-class SpeedyTimeStorage
-class SpeedyWorkNoteStorage
-IStorage <|.. FileSystemStorage
-IStorage <|.. SpeedyStorage
-FileSystemTimeStorage ..|> IStorage
-FileSystemWorkNoteStorage ..|> IStorage
-SpeedyTimeStorage ..|> IStorage
-SpeedyWorkNoteStorage ..|> IStorage
-SpeedyStorage --> SpeedyPack : "uses"
-```
-
-**Diagram sources**
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
+### Plugin Examples and Anti-Patterns
+- MinimalPlugin: Demonstrates the IPlugin contract and lifecycle.
+- SafeSystemIO: Shows safe alternatives to direct IO using PermissionedStreamFactory.
+- WorkflowPlugin: Demonstrates workflow-based plugin usage.
+- ForbiddenFileIO, ForbiddenNetwork, ForbiddenProcess, ForbiddenReflection, ForbiddenStringBypass: Demonstrate anti-patterns and why they are flagged by scanners.
 
 **Section sources**
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
-
-### Extending the System with Custom Plugins
-- Create a plugin project targeting the same IPlugin contract and build a DLL named after the plugin folder.
-- Place the plugin folder under the plugins directory; PluginLoader will discover and load it.
-- Implement OnLoad/OnStart/OnStop/OnUnload to integrate with the host lifecycle.
-- Optionally register services or factories into ServiceLocator during OnLoad or OnStart.
-
-**Section sources**
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-
-### Extending Storage Backends
-- Implement IStorage and related interfaces (ITimeStorage, IWorkNoteStorage) to support a new backend.
-- Register storage factories into ServiceLocator so the host can construct storage instances by key or context.
-- Ensure thread-safety and performance characteristics align with the intended workload.
-
-**Section sources**
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
+- [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md)
+- [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
+- [04-SafeSystemIO Plugin.cs](file://PluginDemo/04-SafeSystemIO/Plugin.cs)
+- [05-WorkflowPlugin Plugin.cs](file://PluginDemo/05-WorkflowPlugin/Plugin.cs)
+- [07-ForbiddenFileIO Plugin.cs](file://PluginDemo/07-ForbiddenFileIO/Plugin.cs)
+- [08-ForbiddenNetwork Plugin.cs](file://PluginDemo/08-ForbiddenNetwork/Plugin.cs)
+- [09-ForbiddenProcess Plugin.cs](file://PluginDemo/09-ForbiddenProcess/Plugin.cs)
+- [10-ForbiddenReflection Plugin.cs](file://PluginDemo/10-ForbiddenReflection/Plugin.cs)
+- [12-ForbiddenStringBypass Plugin.cs](file://PluginDemo/12-ForbiddenStringBypass/Plugin.cs)
 
 ## Dependency Analysis
-The Plugin System exhibits low coupling and high cohesion:
-- CoreHost depends on ServiceLocator and PluginLoader to orchestrate services and plugins
-- PluginLoader encapsulates security scanning and assembly loading, minimizing impact on the host
-- Implementations depend on the configuration and storage abstractions, enabling easy substitution
-- Storage backends depend on IStorage contracts, isolating filesystem or pack-based implementations
+- PluginLoader depends on:
+  - PE metadata scanning (TypeRef, ExportedType, MemberRef, #US heap)
+  - Capability declarations and exemptions
+  - Collectible AssemblyLoadContext for isolation
+- DynamicCompilationExecutor depends on:
+  - SecurityScanner for pre-compilation validation
+  - CompilationCore for Roslyn compilation
+- DynamicBeingLoader depends on:
+  - CompilationCore for compilation
+  - SecurityScanner for validation
+  - CodeEncryption utilities for persistence
 
 ```mermaid
 graph LR
-CH["CoreHost.cs"] --> SL["ServiceLocator.cs"]
-CH --> PL["PluginLoader.cs"]
-PL --> CTX["PluginLoadContext (in PluginLoader.cs)"]
-PD["Program.cs (Default)"] --> CH
-PF["Program.cs (Fast)"] --> CH
-PD --> DCD["DefaultConfigData.cs (Default)"]
-PF --> FCD["DefaultConfigData.cs (Fast)"]
-DCD --> CFG["ConfigDataBase.cs"]
-FCD --> CFG
-CFG --> CDF["ConfigDataBaseConverter.cs"]
-PD --> IST["IStorage.cs"]
-PF --> IST
-PF --> SP["SpeedyPack.cs"]
+Loader["PluginLoader"] --> PE["PE Metadata Scanner"]
+Loader --> ACL["AssemblyLoadContext"]
+Loader --> Cap["Capability"]
+DynExec["DynamicCompilationExecutor"] --> Sec["SecurityScanner"]
+DynExec --> Core["CompilationCore"]
+DynBeing["DynamicBeingLoader"] --> Core
+DynBeing --> Sec
 ```
 
 **Diagram sources**
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
 
 **Section sources**
-- [CoreHost.cs:1-169](file://src/SiliconLife.Core/Runtime/CoreHost.cs#L1-L169)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [Program.cs (Default):1-373](file://src/SiliconLife.Default/Program.cs#L1-L373)
-- [Program.cs (Fast):1-499](file://src/SiliconLife.Fast/Program.cs#L1-L499)
-- [DefaultConfigData.cs (Default):1-117](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L1-L117)
-- [DefaultConfigData.cs (Fast):1-72](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L1-L72)
-- [ConfigDataBase.cs:1-119](file://src/SiliconLife.Core/Config/ConfigDataBase.cs#L1-L119)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
-- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
-- [SpeedyPack.cs:1-576](file://src/SiliconLife.Speedy/SpeedyPack.cs#L1-L576)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
 
 ## Performance Considerations
-- Plugin isolation via PluginLoadContext reduces contention and enables unloading; however, loading many plugins increases startup time. Consider lazy loading for optional plugins.
-- Storage backends differ significantly in throughput and latency. Default uses filesystem; Fast uses SpeedyPack with WAL and write queues for durability and performance.
-- ServiceLocator’s dictionary-based lookups are O(1) average-case; ensure minimal contention by avoiding frequent re-registration during runtime.
-- Configuration persistence: Default uses file I/O; Fast uses SpeedyPack for lower-latency reads/writes and compaction for long-term health.
+- Collectible AssemblyLoadContext enables unloading and memory reuse across plugin lifecycles.
+- Whitelisting and transitive exemption reduce false positives and scanning overhead.
+- In-memory compilation avoids disk I/O but consumes CPU and memory; cache compiled assemblies when feasible.
+- Controlled factories and type registries minimize reflection overhead and improve predictability.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
-- Plugin rejected due to security scan: Review forbidden namespaces/types/members and adjust dependencies or remove unsafe usages. Trusted assemblies are whitelisted to reduce false positives.
-- Plugin fails to load: Verify the plugin directory layout and DLL naming; ensure only one IPlugin implementation exists per plugin.
-- Storage initialization errors: Confirm storage factories are registered into ServiceLocator and that the chosen backend is compatible with the host configuration.
-- Configuration load/save failures: Validate the discriminator and converter registration; ensure the concrete config type is registered before initialization.
+Common issues and resolutions:
+- Plugin rejected due to forbidden references:
+  - Review the logged violations and adjust dependencies or use allowed APIs (e.g., PermissionedStreamFactory for IO).
+- Multiple IPlugin implementations:
+  - Ensure only one concrete IPlugin class exists per plugin directory.
+- Capability violations:
+  - Declare required capabilities with clear reasons; note that certain categories are undeclarable.
+- Dynamic compilation failures:
+  - Fix security violations reported by SecurityScanner and ensure referenced assemblies are in the allowed list.
+- Assembly reference errors:
+  - Verify referenced assembly names match the allowed set.
 
 **Section sources**
-- [PluginLoader.cs:1-770](file://src/SiliconLife.Core/Plugins/PluginLoader.cs#L1-L770)
-- [ServiceLocator.cs:1-162](file://src/SiliconLife.Core/ServiceLocator.cs#L1-L162)
-- [ConfigDataBaseConverter.cs:1-78](file://src/SiliconLife.Core/Config/ConfigDataBaseConverter.cs#L1-L78)
+- [PluginLoader.cs](file://src/SiliconLife.Core/Plugins/PluginLoader.cs)
+- [SecurityScanner.cs](file://src/SiliconLife.Core/Compilation/SecurityScanner.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [DynamicBeingLoader.cs](file://src/SiliconLife.Core/Compilation/DynamicBeingLoader.cs)
 
 ## Conclusion
-The Plugin System provides a secure, extensible foundation for the application. CoreHost coordinates lifecycle and service registration, PluginLoader enforces strict security and isolation, and the configuration/storage abstractions enable flexible implementations. By following the documented extension points, developers can add plugins, integrate new tooling, and swap storage backends while maintaining system stability and performance.
+The plugin system balances flexibility and security through explicit contracts, controlled factories, metadata-driven capability declarations, and robust scanning. PluginLoader ensures isolation and auditability, while DynamicCompilationExecutor and CompilationCore provide safe, in-memory compilation with strong safeguards. Together, these components enable a secure, extensible ecosystem for plugins and dynamic code.
+
+[No sources needed since this section summarizes without analyzing specific files]
+
+## Appendices
+
+### Practical Examples
+
+- Developing a minimal plugin:
+  - Implement IPlugin and follow the lifecycle order.
+  - Reference: [01-MinimalPlugin README.md](file://PluginDemo/01-MinimalPlugin/README.md), [01-MinimalPlugin Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
+
+- Using safe IO:
+  - Prefer PermissionedStreamFactory and allowed types; see [04-SafeSystemIO Plugin.cs](file://PluginDemo/04-SafeSystemIO/Plugin.cs)
+
+- Working with workflows:
+  - Reference: [05-WorkflowPlugin Plugin.cs](file://PluginDemo/05-WorkflowPlugin/Plugin.cs)
+
+- Understanding forbidden patterns:
+  - Review anti-pattern demos: [07-ForbiddenFileIO Plugin.cs](file://PluginDemo/07-ForbiddenFileIO/Plugin.cs), [08-ForbiddenNetwork Plugin.cs](file://PluginDemo/08-ForbiddenNetwork/Plugin.cs), [09-ForbiddenProcess Plugin.cs](file://PluginDemo/09-ForbiddenProcess/Plugin.cs), [10-ForbiddenReflection Plugin.cs](file://PluginDemo/10-ForbiddenReflection/Plugin.cs), [12-ForbiddenStringBypass Plugin.cs](file://PluginDemo/12-ForbiddenStringBypass/Plugin.cs)
+
+- Deployment checklist:
+  - Place plugin DLLs under a dedicated plugin directory with a matching subdirectory name.
+  - Ensure dependencies are either whitelisted or explicitly allowed.
+  - Declare required capabilities with reasons.
+  - Validate dynamic compilation constraints before saving custom code.
+
+[No sources needed since this section aggregates examples without analyzing specific files]
