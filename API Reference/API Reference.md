@@ -2,515 +2,644 @@
 
 <cite>
 **Referenced Files in This Document**
-- [api-reference.md](file://docs/en/api-reference.md)
-- [ChatController.cs](file://src/SiliconLife.App/Web/Controllers/ChatController.cs)
-- [ChatHistoryController.cs](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs)
-- [BeingController.cs](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
-- [DashboardController.cs](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
-- [LogController.cs](file://src/SiliconLife.App/Web/Controllers/LogController.cs)
-- [KnowledgeController.cs](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs)
-- [ConfigController.cs](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs)
-- [InitController.cs](file://src/SiliconLife.App/Web/Controllers/InitController.cs)
-- [HelpController.cs](file://src/SiliconLife.App/Web/Controllers/HelpController.cs)
-- [CodeBrowserController.cs](file://src/SiliconLife.App/Web/Controllers/CodeBrowserController.cs)
-- [CodeHoverController.cs](file://src/SiliconLife.App/Web/Controllers/CodeHoverController.cs)
-- [ExecutorController.cs](file://src/SiliconLife.App/Web/Controllers/ExecutorController.cs)
-- [AboutController.cs](file://src/SiliconLife.App/Web/Controllers/AboutController.cs)
-- [AuditController.cs](file://src/SiliconLife.App/Web/Controllers/AuditController.cs)
+- [IPlugin.cs](file://src/SiliconLife.Core/Plugins/IPlugin.cs)
+- [ITool.cs](file://src/SiliconLife.Core/Tools/ITool.cs)
+- [IAIClient.cs](file://src/SiliconLife.Core/AI/IAIClient.cs)
+- [AIRequest.cs](file://src/SiliconLife.Core/AI/AIRequest.cs)
+- [AIResponse.cs](file://src/SiliconLife.Core/AI/AIResponse.cs)
+- [ToolDefinition.cs](file://src/SiliconLife.Core/Tools/ToolDefinition.cs)
+- [ToolResult.cs](file://src/SiliconLife.Core/Tools/ToolResult.cs)
+- [Language.cs](file://src/SiliconLife.Core/Localization/Language.cs)
+- [IStorage.cs](file://src/SiliconLife.Core/Storage/IStorage.cs)
+- [ITimeStorage.cs](file://src/SiliconLife.Core/Storage/ITimeStorage.cs)
+- [IWorkNoteStorage.cs](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs)
+- [IWorkflowPlugin.cs](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs)
+- [WorkflowTemplate.cs](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs)
+- [Transition.cs](file://src/SiliconLife.Core/Workflow/Transition.cs)
+- [WorkflowInstance.cs](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs)
+- [WorkflowEngine.cs](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs)
 </cite>
 
 ## Table of Contents
-1. [Introduction](#introduction)
-2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+1. Introduction
+2. Project Structure
+3. Core Components
+4. Architecture Overview
+5. Detailed Component Analysis
+6. Dependency Analysis
+7. Performance Considerations
+8. Troubleshooting Guide
+9. Conclusion
 
 ## Introduction
-This document provides a comprehensive API reference for the web application’s REST endpoints, streaming events, and internal interfaces. It covers HTTP endpoints, request/response schemas, authentication, error handling, and real-time features. It also documents internal service interfaces, plugin APIs, and extension points exposed via controllers and models.
+This document provides a comprehensive API reference for Silicon Life Collective, focusing on public interfaces and models that enable tools, plugins, AI clients, storage backends, and workflows. It is organized by functional area:
+- Core APIs: Plugin lifecycle, tool execution, AI client interactions
+- Storage interfaces: Key-value, time-indexed, and work note storage
+- Workflow interfaces: Templates, transitions, instances, and engine integration
+- Utility interfaces: Localization and shared data structures
+
+Each interface includes method signatures, parameters, return values, usage examples, configuration options, event models, and error handling patterns.
 
 ## Project Structure
-The API surface is organized around controllers that map URL paths to actions. Each controller handles routing for both HTML views and REST endpoints. The documentation consolidates endpoint definitions, request/response examples, and behavior from both the English API reference and the controller implementations.
+The core APIs are defined under src/SiliconLife.Core across several namespaces:
+- Plugins: IPlugin (plugin lifecycle)
+- Tools: ITool, ToolDefinition, ToolResult
+- AI: IAIClient, AIRequest, AIResponse
+- Storage: IStorage, ITimeStorage, IWorkNoteStorage
+- Workflow: IWorkflowPlugin, WorkflowTemplate, Transition, WorkflowInstance, WorkflowEngine
+- Localization: Language enum used across APIs
 
 ```mermaid
 graph TB
-subgraph "Web Controllers"
-CC["ChatController"]
-CHC["ChatHistoryController"]
-BC["BeingController"]
-DC["DashboardController"]
-LC["LogController"]
-KC["KnowledgeController"]
-CfgC["ConfigController"]
-IC["InitController"]
-HC["HelpController"]
-CBC["CodeBrowserController"]
-CHCt["CodeHoverController"]
-EC["ExecutorController"]
-AC["AboutController"]
-AuC["AuditController"]
+subgraph "Core"
+P["IPlugin"]
+T["ITool"]
+A["IAIClient"]
+S["IStorage"]
+TS["ITimeStorage"]
+WN["IWorkNoteStorage"]
+WP["IWorkflowPlugin"]
+WT["WorkflowTemplate"]
+TR["Transition"]
+WI["WorkflowInstance"]
+WE["WorkflowEngine"]
+L["Language"]
 end
-CC --> |"Routes"| CC
-CHC --> |"Routes"| CHC
-BC --> |"Routes"| BC
-DC --> |"Routes"| DC
-LC --> |"Routes"| LC
-KC --> |"Routes"| KC
-CfgC --> |"Routes"| CfgC
-IC --> |"Routes"| IC
-HC --> |"Routes"| HC
-CBC --> |"Routes"| CBC
-CHCt --> |"Routes"| CHCt
-EC --> |"Routes"| EC
-AC --> |"Routes"| AC
-AuC --> |"Routes"| AuC
+P --> L
+T --> L
+T --> ToolDef["ToolDefinition"]
+T --> ToolRes["ToolResult"]
+A --> AIReq["AIRequest"]
+A --> AIResp["AIResponse"]
+TS --> S
+WE --> WT
+WE --> TR
+WE --> WI
+WP --> WT
 ```
 
 **Diagram sources**
-- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
-- [ChatHistoryController.cs:41-62](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L41-L62)
-- [BeingController.cs:37-66](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L37-L66)
-- [DashboardController.cs:33-47](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L47)
-- [LogController.cs:31-47](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L31-L47)
-- [KnowledgeController.cs:27-39](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs#L27-L39)
-- [ConfigController.cs:33-47](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L33-L47)
-- [InitController.cs:39-61](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L61)
-- [HelpController.cs:38-56](file://src/SiliconLife.App/Web/Controllers/HelpController.cs#L38-L56)
-- [CodeBrowserController.cs:30-44](file://src/SiliconLife.App/Web/Controllers/CodeBrowserController.cs#L30-L44)
-- [CodeHoverController.cs:41-57](file://src/SiliconLife.App/Web/Controllers/CodeHoverController.cs#L41-L57)
-- [ExecutorController.cs:27-39](file://src/SiliconLife.App/Web/Controllers/ExecutorController.cs#L27-L39)
-- [AboutController.cs:30-41](file://src/SiliconLife.App/Web/Controllers/AboutController.cs#L30-L41)
-- [AuditController.cs:35-51](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L35-L51)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
+- [IWorkflowPlugin.cs:1-37](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs#L1-L37)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
+- [WorkflowInstance.cs:1-96](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs#L1-L96)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
+- [Language.cs:1-191](file://src/SiliconLife.Core/Localization/Language.cs#L1-L191)
 
 **Section sources**
-- [api-reference.md:1-10](file://docs/en/api-reference.md#L1-L10)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
+- [IWorkflowPlugin.cs:1-37](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs#L1-L37)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
+- [WorkflowInstance.cs:1-96](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs#L1-L96)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
+- [Language.cs:1-191](file://src/SiliconLife.Core/Localization/Language.cs#L1-L191)
 
 ## Core Components
-- Base URL: http://localhost:8080
-- Authentication: Session cookies via the Web UI; pre-init requests are redirected to the initialization page.
-- Rate limiting: Not documented in the provided sources.
-- Error responses: Standardized JSON with an error object containing code, message, and details.
+This section summarizes the primary extension points and their responsibilities.
+
+- Plugin lifecycle (IPlugin): Entry point for extensions; defines identity, metadata, and lifecycle hooks.
+- Tool system (ITool, ToolDefinition, ToolResult): Declares callable functions with JSON Schema parameters and typed results.
+- AI client (IAIClient, AIRequest, AIResponse): Abstraction over multiple AI providers with chat/generate/streaming modes and optional tool calling.
+- Storage (IStorage, ITimeStorage, IWorkNoteStorage): Pluggable persistence for key-value, time-indexed entries, and page-based notes.
+- Workflows (IWorkflowPlugin, WorkflowTemplate, Transition, WorkflowInstance, WorkflowEngine): Declarative state machines with role checks and async conditions/actions.
 
 **Section sources**
-- [api-reference.md:9-15](file://docs/en/api-reference.md#L9-L15)
-- [api-reference.md:1262-1285](file://docs/en/api-reference.md#L1262-L1285)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
+- [IWorkflowPlugin.cs:1-37](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs#L1-L37)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
+- [WorkflowInstance.cs:1-96](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs#L1-L96)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
 
 ## Architecture Overview
-The application exposes REST endpoints and Server-Sent Events (SSE) for real-time updates. Controllers route requests to appropriate handlers, which interact with core services (e.g., ChatSystem, SiliconBeingManager, LogManager) and return JSON responses. Some endpoints also render HTML views for admin interfaces.
+High-level interaction between plugin, tool, AI client, storage, and workflow components.
 
 ```mermaid
 sequenceDiagram
-participant Client as "Client"
-participant Router as "Router"
-participant Controller as "ChatController"
-participant ChatSys as "ChatSystem"
-participant SSE as "SSE Handler"
-Client->>Controller : GET /api/chat/stream?channelId={id}
-Controller->>Router : HandleSSE(context, userId, channelId)
-Router->>SSE : Start SSE stream
-SSE-->>Client : data : {type : "chunk", content : "..."}
-SSE-->>Client : data : {type : "complete", sessionId : "..."}
+participant Host as "Host"
+participant Plugin as "IPlugin"
+participant ToolMgr as "ToolManager"
+participant Tool as "ITool"
+participant AI as "IAIClient"
+participant Store as "IStorage/ITimeStorage/IWorkNoteStorage"
+participant WF as "WorkflowEngine"
+Host->>Plugin : OnLoad()
+Plugin->>ToolMgr : Register tools
+Host->>Plugin : OnStart()
+Note over Host,Plugin : Runtime active
+Host->>AI : Chat(AIRequest with Tools)
+AI-->>Host : AIResponse (may include ToolCalls)
+Host->>ToolMgr : Resolve tool by name
+ToolMgr->>Tool : Execute(callerId, params)
+Tool->>Store : Read/Write as needed
+Tool-->>ToolMgr : ToolResult
+ToolMgr-->>AI : Return result to AI
+AI-->>Host : Final response
+Host->>WF : Create instance from template
+WF->>WF : Evaluate transitions (conditions/actions)
+WF-->>Host : Instance updates/logs
 ```
 
 **Diagram sources**
-- [ChatController.cs:213-233](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L213-L233)
-
-**Section sources**
-- [ChatController.cs:213-233](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L213-L233)
-- [api-reference.md:1288-1315](file://docs/en/api-reference.md#L1288-L1315)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
 
 ## Detailed Component Analysis
 
-### Chat System
-- Endpoint: GET /chat → renders chat UI
-- Endpoint: GET /api/chat/stream → SSE stream for live chat
-  - Events: chunk, tool_call, complete, error
-- Endpoint: GET /api/chat/conversations → list active sessions
-- Endpoint: GET /api/chat/messages?beingId={id} → messages for a single chat
-- Endpoint: GET /api/chat/history → global chat history
-- Endpoint: POST /api/chat/send → send a message
-  - Request body: { channelId, content }
-  - Response: { success, messageId }
-- Endpoint: POST /api/chat/stop → stop AI thinking
-  - Request body: { channelId }
-- Endpoint: POST /api/chat/upload → upload file (multipart/form-data or JSON with local path)
-  - Query: channelId
-  - Response: { success, messageId, fileName, fileSize, isLocalPath }
+### Plugin Interface (IPlugin)
+Purpose: Define plugin identity, metadata, and lifecycle hooks.
 
-Validation and behavior:
-- Channel ID must be a valid GUID for send/stop/upload.
-- Upload supports local path reference or multipart upload; size limit enforced.
-- SSE uses Server-Sent Events with structured data.
+Key members:
+- Id: string
+- GetName(Language): string
+- Version: string
+- GetDescription(Language): string
+- GetAuthor(Language): string
+- OnLoad(): void
+- OnStart(): void
+- OnStop(): void
+- OnUnload(): void
 
-**Section sources**
-- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
-- [ChatController.cs:213-233](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L213-L233)
-- [ChatController.cs:235-306](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L235-L306)
-- [ChatController.cs:308-330](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L308-L330)
-- [ChatController.cs:332-380](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L332-L380)
-- [ChatController.cs:382-423](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L382-L423)
-- [ChatController.cs:434-474](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L434-L474)
-- [ChatController.cs:487-589](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L487-L589)
-- [ChatController.cs:681-757](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L681-L757)
-- [api-reference.md:41-55](file://docs/en/api-reference.md#L41-L55)
+Usage example:
+- Implement IPlugin, set stable Id and semantic Version, localize Name/Description/Author via Language, register tools in OnLoad(), start background tasks in OnStart(), release resources in OnStop()/OnUnload().
 
-### Chat History
-- Endpoint: GET /chat-history → history list view
-- Endpoint: GET /chat-history-detail → detail view for a session
-- Endpoint: GET /group-chat-history-detail → group chat detail
-- Endpoint: GET /broadcast-history-detail → broadcast detail
-- Endpoint: GET /api/chat-history/conversations?beingId={id} → list historical conversations
-- Endpoint: GET /api/chat-history/messages?sessionId={id} → messages for a historical session
-
-Behavior:
-- Detail pages build tool display names and member lists.
-- Historical messages are paired with tool call results when available.
+Best practices:
+- Keep Id stable across versions.
+- Avoid heavy work in OnLoad(); defer to OnStart if host services are required.
+- Ensure idempotent cleanup in OnStop/OnUnload.
 
 **Section sources**
-- [ChatHistoryController.cs:41-62](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L41-L62)
-- [ChatHistoryController.cs:95-139](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L95-L139)
-- [ChatHistoryController.cs:214-351](file://src/SiliconLife.App/Web/Controllers/ChatHistoryController.cs#L214-L351)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [Language.cs:1-191](file://src/SiliconLife.Core/Localization/Language.cs#L1-L191)
 
-### Silicon Being Management
-- Endpoint: GET /beings → beings management UI
-- Endpoint: GET /api/beings or /api/beings/list → list beings
-- Endpoint: GET /api/beings/detail?id={id} → detailed being info
-- Endpoint: GET /api/beings/activity → activity status
-- Endpoint: GET /beings/soul → soul editor UI
-- Endpoint: POST /api/beings/soul/save → save soul content
-  - Request body: { beingId, markdown }
-- Endpoint: GET /beings/ai-config → AI config editor UI
-- Endpoint: POST /api/beings/ai-config/save → save AI config
-  - Request body: { beingId, useIndependent, aiClientType, aiConfig }
-- Endpoint: GET /api/beings/ai-config/models?clientType&apiKey&region → available models for a client
+### Tool System (ITool, ToolDefinition, ToolResult)
+Purpose: Declare and execute tools callable by AI agents.
 
-Notes:
-- Validation checks include GUID parsing and existence of the being.
-- AI config supports independent per-being overrides.
+ITool:
+- Name: string
+- Description: string
+- GetDisplayName(Language): string
+- GetParameterSchema(): Dictionary<string, object> (JSON Schema, top-level type object)
+- Execute(Guid callerId, Dictionary<string, object> parameters): ToolResult
 
-**Section sources**
-- [BeingController.cs:37-66](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L37-L66)
-- [BeingController.cs:77-90](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L77-L90)
-- [BeingController.cs:92-147](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L92-L147)
-- [BeingController.cs:149-179](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L149-L179)
-- [BeingController.cs:181-220](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L181-L220)
-- [BeingController.cs:222-316](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L222-L316)
-- [BeingController.cs:349-392](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L349-L392)
-- [BeingController.cs:394-443](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L394-L443)
+ToolDefinition:
+- Name: string
+- Description: string
+- Parameters: Dictionary<string, object> (JSON Schema)
 
-### Dashboard
-- Endpoint: GET /dashboard → dashboard UI
-- Endpoint: GET /api/dashboard/stats → system stats
-- Endpoint: GET /api/dashboard/metrics → performance metrics
+ToolResult:
+- Success: bool
+- Message: string
+- Data: object?
+- Successful(message, data?): ToolResult
+- Failed(message): ToolResult
+
+Usage example:
+- Implement ITool, provide a strict JSON Schema for parameters, validate inputs in Execute, perform operations using provided services/storage, return ToolResult.Successful or ToolResult.Failed.
+
+Error handling:
+- Use ToolResult.Failed for validation errors or runtime failures.
+- Include actionable messages in ToolResult.Message.
 
 **Section sources**
-- [DashboardController.cs:33-47](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L47)
-- [DashboardController.cs:59-72](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L59-L72)
-- [DashboardController.cs:74-92](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L74-L92)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [ToolDefinition.cs:1-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L1-L47)
+- [ToolResult.cs:1-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L1-L59)
 
-### Logging System
-- Endpoint: GET /logs → log viewer UI
-- Endpoint: GET /api/logs/list → paginated log list with filters
-  - Query params: level, beingId, startDate, endDate, page, pageSize
-- Endpoint: GET /api/logs/beings → beings list (disabled in controller)
-- Endpoint: GET /api/logs/levels → localized log level list
+### AI Client (IAIClient, AIRequest, AIResponse)
+Purpose: Abstract AI provider interactions including chat, generation, streaming, and optional tool calling.
 
-**Section sources**
-- [LogController.cs:31-47](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L31-L47)
-- [LogController.cs:59-138](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L59-L138)
-- [LogController.cs:140-169](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L140-L169)
+IAIClient properties:
+- Endpoint: string
+- DefaultModel: string
+- StreamingMode: bool? (true=stream-only, false=non-stream-only, null=both prefer stream)
+- SupportsToolCalls: bool? (true=supports, false=skip injection, null=assume supported)
+- ContextWindowTokens: int? (null=fallback to message count)
+- SupportsVision: bool? (true=image input supported, false=text-only, null=assume not supported)
+- SupportsAudio: bool? (true=audio input supported, false=transcribe first, null=assume not supported)
 
-### Usage Statistics
-- Endpoint: GET /usage → usage UI
-- Endpoint: GET /api/usage/summary → token usage summary
-- Endpoint: GET /api/usage/trend?startDate&endDate → usage trend
-- Endpoint: GET /api/usage/export → export usage data
+IAIClient methods:
+- Chat(AIRequest): AIResponse
+- ChatAsync(AIRequest): Task<AIResponse>
+- ChatStreamAsync(AIRequest, CancellationToken): IAsyncEnumerable<AIResponse>
+- Chat(string userMessage): AIResponse
+- ChatAsync(string userMessage): Task<AIResponse>
+- Chat(string systemPrompt, string userMessage): AIResponse
+- ChatAsync(string systemPrompt, string userMessage): Task<AIResponse>
+- Generate(string prompt): AIResponse
+- GenerateAsync(string prompt): Task<AIResponse>
+- Generate(string systemPrompt, string prompt): AIResponse
+- GenerateAsync(string systemPrompt, string prompt): Task<AIResponse>
 
-**Section sources**
-- [api-reference.md:493-520](file://docs/en/api-reference.md#L493-L520)
+AIRequest:
+- Model: string
+- Messages: List<ChatMessage>
+- Tools: List<ToolDefinition>?
 
-### Audit Trail
-- Endpoint: GET /audit → audit UI
-- Endpoint: GET /api/audit/list → paginated audit entries with filters
-- Endpoint: GET /api/audit/summary → audit summary counts
-- Endpoint: GET /api/audit/beings → beings involved in audits
+AIResponse:
+- Model: string
+- Content: string
+- Thinking: string?
+- ToolCalls: List<ToolCall>?
+- PromptTokens: int?
+- CompletionTokens: int?
+- TotalTokens: int?
+- Success: bool
+- ErrorMessage: string?
+- IsStreamFinal: bool
+- HasToolCalls: bool
+- Successful(content, model=""): AIResponse
+- Failed(errorMessage): AIResponse
 
-**Section sources**
-- [AuditController.cs:35-51](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L35-L51)
-- [AuditController.cs:63-147](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L63-L147)
-- [AuditController.cs:149-191](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L149-L191)
-- [AuditController.cs:193-215](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L193-L215)
+Configuration options:
+- Set SupportsToolCalls=false to disable tool injection when provider lacks function-calling support.
+- Use ContextWindowTokens to guide context trimming strategies.
+- Toggle SupportsVision/SupportsAudio to control media handling.
 
-### Configuration Management
-- Endpoint: GET /config → config UI
-- Endpoint: POST /config/save → save configuration
-  - Request body: { key, value }
-- Endpoint: GET /config/aioptions → get AI config options for a key
+Usage example:
+- Build AIRequest with model and messages; optionally attach ToolDefinition list; call Chat/Generate or stream via ChatStreamAsync; handle ToolCalls by invoking corresponding ITool implementations.
 
-Behavior:
-- Supports saving arbitrary AppConfigData properties with type conversion.
-- AI config items are saved with special keys prefixed with “AIConfig_”.
-- Filters AIConfig dictionary to supported keys for the current AI client.
-
-**Section sources**
-- [ConfigController.cs:33-47](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L33-L47)
-- [ConfigController.cs:65-250](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L65-L250)
-- [ConfigController.cs:252-276](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L252-L276)
-- [ConfigController.cs:626-670](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L626-L670)
-
-### Memory System
-- Endpoint: GET /memory → memory UI
-- Endpoint: GET /api/memory/list → list memory entries
-- Endpoint: GET /api/memory/detail/{id} → memory entry content
-- Endpoint: GET /api/memory/stats → memory statistics
-- Endpoint: GET /api/memory/search?keyword → search memory entries
-- Endpoint: GET /api/memory/beings → memory grouped by being
-- Endpoint: GET /api/memory/trace/{id} → memory source trace
-- Endpoint: GET /api/memory/timeline-html → memory timeline HTML
+Error handling:
+- Check AIResponse.Success and ErrorMessage; propagate to callers.
+- For streaming, process incremental chunks until IsStreamFinal=true.
 
 **Section sources**
-- [api-reference.md:590-645](file://docs/en/api-reference.md#L590-L645)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [AIRequest.cs:1-58](file://src/SiliconLife.Core/AI/AIRequest.cs#L1-L58)
+- [AIResponse.cs:1-104](file://src/SiliconLife.Core/AI/AIResponse.cs#L1-L104)
+- [ToolDefinition.cs:1-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L1-L47)
 
-### Work Notes
-- Endpoint: GET /work-notes → work notes UI
-- Endpoint: GET /api/work-notes/list → list work notes
-- Endpoint: GET /api/work-notes/read?noteId → read note content
-- Endpoint: GET /api/work-notes/directory → directory structure
-- Endpoint: GET /api/work-notes/search?keyword → search notes
-- Endpoint: POST /api/work-notes/create → create note
-- Endpoint: POST /api/work-notes/update → update note
-- Endpoint: POST /api/work-notes/delete → delete note
+### Storage Interfaces (IStorage, ITimeStorage, IWorkNoteStorage)
+Purpose: Provide pluggable persistence for general key-value, time-indexed entries, and page-based work notes.
 
-**Section sources**
-- [api-reference.md:648-720](file://docs/en/api-reference.md#L648-L720)
+IStorage:
+- Read<T>(string key): T[]
+- Write<T>(string key, T data): void
+- Exists(string key): bool
+- Delete(string key): void
+- ListKeys(string prefix = ""): IEnumerable<string>
 
-### Knowledge Network
-- Endpoint: GET /knowledge → knowledge UI
-- Endpoint: GET /api/knowledge/graph → knowledge triple graph (nodes, edges)
+ITimeStorage (extends IStorage):
+- Write<T>(string key, IncompleteDate timestamp, T data): void
+- Read<T>(string key, IncompleteDate timestamp): T?
+- Exists(string key, IncompleteDate timestamp): bool
+- Delete(string key, IncompleteDate timestamp): void
+- Query<T>(string key, IncompleteDate? range): List<TimeEntry<T>>
+- Query<T>(IncompleteDate? range): List<TimeEntry<T>>
+- QueryLatest<T>(string key, int limit): List<TimeEntry<T>>
+- Count(string key, IncompleteDate range): int
+- Count(IncompleteDate range): int
+- DeleteRange(string key, IncompleteDate range): int
+- Search<T>(string key, string keyword, int maxCount = 0): List<TimeEntry<T>>
+- GetEarliestTimestamp(string key): IncompleteDate?
+- GetLatestTimestamp(string key): IncompleteDate?
+- GetEarliestTimestamp(): IncompleteDate?
+- GetLatestTimestamp(): IncompleteDate?
+- HasSummary<T>(string key, IncompleteDate timestamp, Func<T, bool> summaryPropertySelector): bool
+- QueryWithLevel<T>(string key, IncompleteDate level): List<TimeEntry<T>>
 
-**Section sources**
-- [KnowledgeController.cs:27-39](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs#L27-L39)
-- [KnowledgeController.cs:51-77](file://src/SiliconLife.App/Web/Controllers/KnowledgeController.cs#L51-L77)
+IWorkNoteStorage:
+- CreateNote(WorkNoteEntry note): WorkNoteEntry
+- ReadNote(WorkNoteOwnerType ownerType, string ownerId, Guid noteId): WorkNoteEntry?
+- ReadNoteByPage(WorkNoteOwnerType ownerType, string ownerId, int pageNumber): WorkNoteEntry?
+- UpdateNote(WorkNoteEntry note): WorkNoteEntry
+- DeleteNote(WorkNoteOwnerType ownerType, string ownerId, Guid noteId): bool
+- ListNotes(WorkNoteOwnerType ownerType, string ownerId): List<WorkNoteEntry>
+- GenerateDirectory(WorkNoteOwnerType ownerType, string ownerId): string
+- SearchNotes(WorkNoteOwnerType ownerType, string ownerId, string keyword, int maxCount = 0): List<WorkNoteEntry>
+- GetPageCount(WorkNoteOwnerType ownerType, string ownerId): int
 
-### Project Management
-- Endpoint: GET /project → project UI
-- Endpoint: GET /project/{id}/work-notes → project work notes UI
-- Endpoint: GET /project/{id}/tasks → project tasks UI
-- Endpoint: GET /project/{id}/tool-permissions → project tool permissions UI
-- Endpoint: GET /project/{id}/workflow → project workflow UI
-- Endpoint: GET /api/projects/workflow-detail?projectId → workflow detail
-- Endpoint: POST /api/projects/assign-role → assign role
-- Endpoint: POST /api/projects/remove-role → remove role
-- Endpoint: GET /api/projects/list → project list
-- Endpoint: GET /api/projects/list-workflow-templates → workflow templates
-- Endpoint: POST /api/projects/create → create project
-- Endpoint: POST /api/projects/{id}/archive → archive project
-- Endpoint: POST /api/projects/{id}/restore → restore project
-- Endpoint: POST /api/projects/{id}/destroy → destroy project
-- Endpoint: GET /api/projects/detail?projectId → project detail
-- Endpoint: POST /api/projects/update → update project
-- Endpoint: POST /api/projects/assign → assign member
-- Endpoint: POST /api/projects/remove → remove member
-- Endpoint: GET /api/projects/{id}/work-notes/list → project work notes list
-- Endpoint: GET /api/projects/{id}/work-notes/read → read project work note
-- Endpoint: POST /api/projects/{id}/work-notes/create → create project work note
-- Endpoint: POST /api/projects/{id}/work-notes/update → update project work note
-- Endpoint: POST /api/projects/{id}/work-notes/delete → delete project work note
-- Endpoint: GET /api/projects/{id}/tasks/list → project tasks list
-- Endpoint: POST /api/projects/{id}/tasks/create → create project task
-- Endpoint: POST /api/projects/{id}/tasks/update → update project task
-- Endpoint: POST /api/projects/{id}/tasks/delete → delete project task
-- Endpoint: POST /api/projects/{id}/tasks/assign → assign task assignee
-- Endpoint: POST /api/projects/{id}/tasks/remove-assignee → remove task assignee
-- Endpoint: POST /api/projects/{id}/tasks/complete → mark task complete
-- Endpoint: POST /api/projects/{id}/tasks/fail → mark task failed
-- Endpoint: POST /api/projects/{id}/tasks/cancel → cancel task
+Data model:
+- TimeEntry<T>: Key, Timestamp, Data
 
-**Section sources**
-- [api-reference.md:739-1017](file://docs/en/api-reference.md#L739-L1017)
+Usage example:
+- Use IStorage for simple key-value pairs.
+- Use ITimeStorage for time-series data with range queries and search.
+- Use IWorkNoteStorage for structured, page-based notes owned by beings or projects.
 
-### Tool Permission Management
-- Endpoint: GET /api/beings/tool-permissions?beingId → tool permissions for a being
-- Endpoint: PUT /api/beings/tool-permissions → update being tool permissions
-- Endpoint: GET /api/beings/tool-permissions/templates → permission templates
-- Endpoint: POST /api/beings/tool-permissions/apply-template → apply template
-- Endpoint: GET /api/projects/{id}/tool-permissions → project tool permissions
-- Endpoint: PUT /api/projects/{id}/tool-permissions → update project tool permissions
+Error handling:
+- Handle null returns where applicable (e.g., Read<T>, ReadNote).
+- Validate keys and ranges before queries.
 
 **Section sources**
-- [api-reference.md:1020-1088](file://docs/en/api-reference.md#L1020-L1088)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
 
-### Executor Management
-- Endpoint: GET /executor → executor UI
-- Endpoint: GET /api/executors/status → executor statuses
+### Workflow Interfaces (IWorkflowPlugin, WorkflowTemplate, Transition, WorkflowInstance, WorkflowEngine)
+Purpose: Define and execute declarative workflows with roles, conditions, actions, and timeouts.
+
+IWorkflowPlugin:
+- PluginId: string
+- RegisterTemplates(): List<WorkflowTemplate>
+- InjectTransitions(WorkflowTemplate template): void
+
+WorkflowTemplate:
+- Name: string
+- Description: string
+- States: List<string>
+- Transitions: List<Transition>
+- InitialState: string (derived)
+- TerminalStates: List<string>
+- RoleDefinitions: Dictionary<string, RoleDefinition>
+- Metadata: Dictionary<string, object>
+- ValidateRoleAssignments(Dictionary<string, List<Guid>>, out List<string>): bool
+
+Transition:
+- TransitionName: string
+- FromState: string
+- ToState: string
+- Condition: Func<WorkflowInstance, IServiceProvider, Task<bool>>
+- Action: Func<WorkflowInstance, IServiceProvider, Task>
+- TimeoutDays: int
+- Priority: int
+- RequiredRoles: List<string>
+- Metadata: Dictionary<string, object>
+
+WorkflowInstance:
+- Id: Guid
+- ProjectId: Guid
+- TemplateName: string
+- BusinessKey: string
+- CurrentState: string
+- CurrentTaskIds: List<Guid>
+- StageOutputs: Dictionary<string, object>
+- Status: string
+- CreatedAt: DateTime
+- UpdatedAt: DateTime
+- LastProgressAt: DateTime
+- CreatedBy: Guid
+- Metadata: Dictionary<string, object>
+- MarkProgress(): void
+
+WorkflowEngine:
+- Manages templates and instances, executes Tick-driven transitions, integrates with ITimeStorage and IServiceProvider.
+
+Usage example:
+- Implement IWorkflowPlugin to register WorkflowTemplate definitions and optionally inject additional transitions.
+- Define states, terminal states, and transitions with async conditions/actions.
+- Use RoleDefinitions and RequiredRoles to gate transitions based on project role assignments.
+- Start instances via WorkflowEngine and monitor progress via WorkflowInstance fields.
+
+Error handling:
+- Fail fast in Transition.Condition; log reasons.
+- Use TimeoutDays to detect stalled stages and trigger exception flows.
 
 **Section sources**
-- [ExecutorController.cs:27-39](file://src/SiliconLife.App/Web/Controllers/ExecutorController.cs#L27-L39)
-- [ExecutorController.cs:51-61](file://src/SiliconLife.App/Web/Controllers/ExecutorController.cs#L51-L61)
+- [IWorkflowPlugin.cs:1-37](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs#L1-L37)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
+- [WorkflowInstance.cs:1-96](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs#L1-L96)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
 
-### Code Browser
-- Endpoint: GET /code → code browser UI
-- Endpoint: GET /api/code/types → supported code types
-- Endpoint: GET /api/code/detail → code detail by file path and line number
-
-**Section sources**
-- [CodeBrowserController.cs:30-44](file://src/SiliconLife.App/Web/Controllers/CodeBrowserController.cs#L30-L44)
-- [CodeBrowserController.cs:56-79](file://src/SiliconLife.App/Web/Controllers/CodeBrowserController.cs#L56-L79)
-
-### Code Hover Tips
-- Endpoint: GET /api/code/hover → hover tip (supports POST body)
-- Endpoint: POST /api/code/register → register editor
-- Endpoint: POST /api/code/update → update code
-- Endpoint: POST /api/code/unregister → unregister editor
-
-**Section sources**
-- [CodeHoverController.cs:41-57](file://src/SiliconLife.App/Web/Controllers/CodeHoverController.cs#L41-L57)
-- [CodeHoverController.cs:60-148](file://src/SiliconLife.App/Web/Controllers/CodeHoverController.cs#L60-L148)
-- [CodeHoverController.cs:150-230](file://src/SiliconLife.App/Web/Controllers/CodeHoverController.cs#L150-L230)
-
-### Help Documentation System
-- Endpoint: GET /help or /help/index → help UI
-- Endpoint: GET /help/{topic} → help topic UI
-- Endpoint: GET /api/help/search?q → search help topics
-
-**Section sources**
-- [HelpController.cs:38-56](file://src/SiliconLife.App/Web/Controllers/HelpController.cs#L38-L56)
-- [HelpController.cs:89-142](file://src/SiliconLife.App/Web/Controllers/HelpController.cs#L89-L142)
-- [HelpController.cs:147-164](file://src/SiliconLife.App/Web/Controllers/HelpController.cs#L147-L164)
-
-### Initialization
-- Endpoint: GET /init → initialization wizard UI
-- Endpoint: POST /init → submit initialization
-- Endpoint: GET /init/browse → browse data directory
-- Endpoint: GET /init/ai-config-metadata → AI config metadata for client type
-
-**Section sources**
-- [InitController.cs:39-61](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L61)
-- [InitController.cs:377-489](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L377-L489)
-
-### About
-- Endpoint: GET /about → about UI with plugin list
-
-**Section sources**
-- [AboutController.cs:30-41](file://src/SiliconLife.App/Web/Controllers/AboutController.cs#L30-L41)
-- [AboutController.cs:60-85](file://src/SiliconLife.App/Web/Controllers/AboutController.cs#L60-L85)
-
-### System Control
-- Endpoint: POST /api/system/shutdown → graceful shutdown (localhost only)
-
-**Section sources**
-- [api-reference.md:1214-1235](file://docs/en/api-reference.md#L1214-L1235)
-
-## Dependency Analysis
-Controllers depend on ServiceLocator to resolve core services (e.g., ChatSystem, SiliconBeingManager, LogManager, Router). Some endpoints rely on external systems (e.g., AI clients via IAIClientFactory).
+### Conceptual Overview
+Conceptual flow for tool invocation through AI:
 
 ```mermaid
-graph LR
-CC["ChatController"] --> CS["ChatSystem"]
-CC --> R["Router"]
-BC["BeingController"] --> SBM["SiliconBeingManager"]
-DC["DashboardController"] --> SBM
-LC["LogController"] --> LM["LogManager"]
-CfgC["ConfigController"] --> CFG["Config/AppConfigData"]
-IC["InitController"] --> CFG
-IC --> R
-AuC["AuditController"] --> AL["AuditLogger"]
-AuC --> SBM
+flowchart TD
+Start(["AI Request"]) --> BuildReq["Build AIRequest<br/>with Tools"]
+BuildReq --> CallAI["IAIClient.Chat/Generate"]
+CallAI --> Resp{"Has ToolCalls?"}
+Resp --> |No| ReturnResp["Return AIResponse"]
+Resp --> |Yes| ResolveTool["Resolve ITool by Name"]
+ResolveTool --> ExecTool["ITool.Execute(callerId, params)"]
+ExecTool --> Result{"Success?"}
+Result --> |Yes| Continue["Continue conversation with result"]
+Result --> |No| Error["Return error to AI"]
+Continue --> End(["Done"])
+Error --> End
+```
+
+[No sources needed since this diagram shows conceptual workflow, not actual code structure]
+
+## Dependency Analysis
+Relationships among core interfaces and models:
+
+```mermaid
+classDiagram
+class IPlugin {
++string Id
++GetName(language) string
++string Version
++GetDescription(language) string
++GetAuthor(language) string
++OnLoad() void
++OnStart() void
++OnStop() void
++OnUnload() void
+}
+class ITool {
++string Name
++string Description
++GetDisplayName(language) string
++GetParameterSchema() Dictionary~string,object~
++Execute(callerId, parameters) ToolResult
+}
+class IAIClient {
++string Endpoint
++string DefaultModel
++bool? StreamingMode
++bool? SupportsToolCalls
++int? ContextWindowTokens
++bool? SupportsVision
++bool? SupportsAudio
++Chat(request) AIResponse
++ChatAsync(request) Task~AIResponse~
++ChatStreamAsync(request, token) IAsyncEnumerable~AIResponse~
++Chat(userMessage) AIResponse
++ChatAsync(userMessage) Task~AIResponse~
++Chat(systemPrompt, userMessage) AIResponse
++ChatAsync(systemPrompt, userMessage) Task~AIResponse~
++Generate(prompt) AIResponse
++GenerateAsync(prompt) Task~AIResponse~
++Generate(systemPrompt, prompt) AIResponse
++GenerateAsync(systemPrompt, prompt) Task~AIResponse~
+}
+class IStorage {
++Read~T~(key) T[]
++Write~T~(key, data) void
++Exists(key) bool
++Delete(key) void
++ListKeys(prefix) IEnumerable~string~
+}
+class ITimeStorage {
++Write~T~(key, timestamp, data) void
++Read~T~(key, timestamp) T?
++Exists(key, timestamp) bool
++Delete(key, timestamp) void
++Query~T~(key, range) TimeEntry[]T~~
++Query~T~(range) TimeEntry[]T~~
++QueryLatest~T~(key, limit) TimeEntry[]T~~
++Count(key, range) int
++Count(range) int
++DeleteRange(key, range) int
++Search~T~(key, keyword, maxCount) TimeEntry[]T~~
++GetEarliestTimestamp(key) IncompleteDate?
++GetLatestTimestamp(key) IncompleteDate?
++GetEarliestTimestamp() IncompleteDate?
++GetLatestTimestamp() IncompleteDate?
++HasSummary~T~(key, timestamp, selector) bool
++QueryWithLevel~T~(key, level) TimeEntry[]T~~
+}
+class IWorkNoteStorage {
++CreateNote(note) WorkNoteEntry
++ReadNote(ownerType, ownerId, noteId) WorkNoteEntry?
++ReadNoteByPage(ownerType, ownerId, pageNumber) WorkNoteEntry?
++UpdateNote(note) WorkNoteEntry
++DeleteNote(ownerType, ownerId, noteId) bool
++ListNotes(ownerType, ownerId) WorkNoteEntry[]
++GenerateDirectory(ownerType, ownerId) string
++SearchNotes(ownerType, ownerId, keyword, maxCount) WorkNoteEntry[]
++GetPageCount(ownerType, ownerId) int
+}
+class IWorkflowPlugin {
++string PluginId
++RegisterTemplates() WorkflowTemplate[]
++InjectTransitions(template) void
+}
+class WorkflowTemplate {
++string Name
++string Description
++string[] States
++Transition[] Transitions
++string InitialState
++string[] TerminalStates
++Dictionary~string,RoleDefinition~ RoleDefinitions
++Dictionary~string,object~ Metadata
++ValidateRoleAssignments(assignments, out unsatisfied) bool
+}
+class Transition {
++string TransitionName
++string FromState
++string ToState
++Condition
++Action
++int TimeoutDays
++int Priority
++string[] RequiredRoles
++Dictionary~string,object~ Metadata
+}
+class WorkflowInstance {
++Guid Id
++Guid ProjectId
++string TemplateName
++string BusinessKey
++string CurrentState
++Guid[] CurrentTaskIds
++Dictionary~string,object~ StageOutputs
++string Status
++DateTime CreatedAt
++DateTime UpdatedAt
++DateTime LastProgressAt
++Guid CreatedBy
++Dictionary~string,object~ Metadata
++MarkProgress() void
+}
+class AIRequest {
++string Model
++ChatMessage[] Messages
++ToolDefinition[] Tools
+}
+class AIResponse {
++string Model
++string Content
++string Thinking
++ToolCall[] ToolCalls
++int PromptTokens
++int CompletionTokens
++int TotalTokens
++bool Success
++string ErrorMessage
++bool IsStreamFinal
++bool HasToolCalls
+}
+class ToolDefinition {
++string Name
++string Description
++Dictionary~string,object~ Parameters
+}
+class ToolResult {
++bool Success
++string Message
++object Data
+}
+class Language {
+}
+ITimeStorage --|> IStorage
+IWorkflowPlugin --> WorkflowTemplate
+WorkflowTemplate --> Transition
+WorkflowEngine --> WorkflowTemplate
+WorkflowEngine --> Transition
+WorkflowEngine --> WorkflowInstance
+IAIClient --> AIRequest
+IAIClient --> AIResponse
+ITool --> ToolDefinition
+ITool --> ToolResult
+IPlugin --> Language
 ```
 
 **Diagram sources**
-- [ChatController.cs:35-42](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L35-L42)
-- [BeingController.cs:30-35](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L30-L35)
-- [DashboardController.cs:25-31](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L25-L31)
-- [LogController.cs:25-28](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L25-L28)
-- [ConfigController.cs:27-31](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L27-L31)
-- [InitController.cs:31-37](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L31-L37)
-- [AuditController.cs:27-33](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L27-L33)
-
-**Section sources**
-- [ChatController.cs:35-42](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L35-L42)
-- [BeingController.cs:30-35](file://src/SiliconLife.App/Web/Controllers/BeingController.cs#L30-L35)
-- [DashboardController.cs:25-31](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L25-L31)
-- [LogController.cs:25-28](file://src/SiliconLife.App/Web/Controllers/LogController.cs#L25-L28)
-- [ConfigController.cs:27-31](file://src/SiliconLife.App/Web/Controllers/ConfigController.cs#L27-L31)
-- [InitController.cs:31-37](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L31-L37)
-- [AuditController.cs:27-33](file://src/SiliconLife.App/Web/Controllers/AuditController.cs#L27-L33)
+- [IPlugin.cs:1-75](file://src/SiliconLife.Core/Plugins/IPlugin.cs#L1-L75)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [IWorkNoteStorage.cs:1-99](file://src/SiliconLife.Core/Storage/IWorkNoteStorage.cs#L1-L99)
+- [IWorkflowPlugin.cs:1-37](file://src/SiliconLife.Core/Workflow/IWorkflowPlugin.cs#L1-L37)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
+- [WorkflowInstance.cs:1-96](file://src/SiliconLife.Core/Workflow/WorkflowInstance.cs#L1-L96)
+- [WorkflowEngine.cs:1-34](file://src/SiliconLife.Core/Workflow/WorkflowEngine.cs#L1-L34)
+- [AIRequest.cs:1-58](file://src/SiliconLife.Core/AI/AIRequest.cs#L1-L58)
+- [AIResponse.cs:1-104](file://src/SiliconLife.Core/AI/AIResponse.cs#L1-L104)
+- [ToolDefinition.cs:1-47](file://src/SiliconLife.Core/Tools/ToolDefinition.cs#L1-L47)
+- [ToolResult.cs:1-59](file://src/SiliconLife.Core/Tools/ToolResult.cs#L1-L59)
+- [Language.cs:1-191](file://src/SiliconLife.Core/Localization/Language.cs#L1-L191)
 
 ## Performance Considerations
-- SSE streaming for chat enables real-time updates; ensure clients handle reconnects and backpressure.
-- Pagination is used for logs and audit trails; use page/pageSize parameters to manage payload sizes.
-- AI model discovery and config options are fetched dynamically; caching may improve responsiveness.
-
-[No sources needed since this section provides general guidance]
+- Prefer streaming responses for long-running AI calls to reduce latency and memory pressure.
+- Use SupportsToolCalls to avoid unnecessary tool injection when unsupported by the provider.
+- Leverage ContextWindowTokens for dynamic context trimming instead of fixed message limits.
+- Batch storage writes and use time-range queries efficiently; avoid excessive small writes.
+- Cache frequently accessed metadata (e.g., tool schemas) at the plugin layer.
 
 ## Troubleshooting Guide
-Common errors and handling:
-- Invalid or missing IDs: Many endpoints validate GUIDs and return errors when invalid.
-- File upload restrictions: Local path uploads are validated against allowed directories; size limits apply.
-- Permission-denied responses: Standardized error object with code, message, and details.
-- SSE failures: Ensure the Router is available and the channel ID is valid.
+Common issues and resolutions:
+- Tool parameter parsing errors: Validate JSON Schema and ensure parameter types match expectations; inspect ToolResult.Failed messages.
+- AI tool call failures: Confirm SupportsToolCalls=true and that tool names match ToolDefinition.Name; verify ITool.Execute handles all parameter variants.
+- Streaming termination: Ensure IsStreamFinal is checked to finalize usage stats and close resources.
+- Storage not found: Check IStorage.Exists and ITimeStorage.Exists before reads; handle null returns gracefully.
+- Workflow blocked by roles: Review RequiredRoles and RoleDefinitions; ensure project role assignments satisfy minimum counts.
 
 **Section sources**
-- [ChatController.cs:487-589](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L487-L589)
-- [ChatController.cs:681-757](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L681-L757)
-- [api-reference.md:1262-1285](file://docs/en/api-reference.md#L1262-L1285)
+- [ITool.cs:1-53](file://src/SiliconLife.Core/Tools/ITool.cs#L1-L53)
+- [IAIClient.cs:1-159](file://src/SiliconLife.Core/AI/IAIClient.cs#L1-L159)
+- [IStorage.cs:1-57](file://src/SiliconLife.Core/Storage/IStorage.cs#L1-L57)
+- [ITimeStorage.cs:1-168](file://src/SiliconLife.Core/Storage/ITimeStorage.cs#L1-L168)
+- [WorkflowTemplate.cs:1-103](file://src/SiliconLife.Core/Workflow/WorkflowTemplate.cs#L1-L103)
+- [Transition.cs:1-75](file://src/SiliconLife.Core/Workflow/Transition.cs#L1-L75)
 
 ## Conclusion
-This API reference consolidates REST endpoints, streaming capabilities, and internal interfaces for the application. It emphasizes authentication via session cookies, standardized error responses, and real-time updates through SSE. For internal interfaces, see the AI client and tool system definitions included in the documentation.
-
-[No sources needed since this section summarizes without analyzing specific files]
-
-## Appendices
-
-### Authentication and Authorization
-- Authentication: Session cookies via the Web UI.
-- Pre-initialization: Requests are redirected to the initialization page.
-- System shutdown: Allowed only from localhost.
-
-**Section sources**
-- [api-reference.md:11-15](file://docs/en/api-reference.md#L11-L15)
-- [api-reference.md:1218-1235](file://docs/en/api-reference.md#L1218-L1235)
-
-### Error Response Schema
-```json
-{
-  "error": {
-    "code": "PERMISSION_DENIED",
-    "message": "You don't have permission to access this resource",
-    "details": "Required: FileAccess, Denied by GlobalACL"
-  }
-}
-```
-
-**Section sources**
-- [api-reference.md:1262-1274](file://docs/en/api-reference.md#L1262-L1274)
-
-### SSE Event Types
-- chunk: streaming content chunks
-- tool_call: tool execution started
-- complete: chat completion finished
-- error: error occurred
-
-**Section sources**
-- [api-reference.md:1288-1315](file://docs/en/api-reference.md#L1288-L1315)
-
-### AI Client Interface
-- IAIClient: ChatAsync, StreamChatAsync
-- AIRequest: Messages, Tools, Temperature, MaxTokens, Model
-- AIResponse: Content, ToolCalls, Usage, Model
-
-**Section sources**
-- [api-reference.md:1319-1357](file://docs/en/api-reference.md#L1319-L1357)
-
-### Tool System Interface
-- ITool: Name, Description, Definition, ExecuteAsync
-- ToolCall: Id, Name, Parameters
-- ToolResult: Success, Output, Error
-
-**Section sources**
-- [api-reference.md:1361-1396](file://docs/en/api-reference.md#L1361-L1396)
+Silicon Life Collective exposes a cohesive set of interfaces enabling extensible tools, multi-provider AI clients, flexible storage backends, and robust workflow orchestration. By adhering to the documented contracts and best practices, developers can build reliable, localized, and secure extensions that integrate seamlessly with the host environment.

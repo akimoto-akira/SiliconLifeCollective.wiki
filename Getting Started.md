@@ -3,350 +3,298 @@
 <cite>
 **Referenced Files in This Document**
 - [README.md](file://README.md)
-- [docs/en/getting-started.md](file://docs/en/getting-started.md)
-- [docs/en/troubleshooting.md](file://docs/en/troubleshooting.md)
-- [docs/en/web-ui-guide.md](file://docs/en/web-ui-guide.md)
-- [src/SiliconLife.Default/Program.cs](file://src/SiliconLife.Default/Program.cs)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
-- [src/SiliconLife.Default/SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
-- [src/SiliconLife.Fast/Program.cs](file://src/SiliconLife.Fast/Program.cs)
-- [src/SiliconLife.Fast/Config/DefaultConfigData.cs](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs)
-- [src/SiliconLife.Fast/SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
-- [PluginDemo/01-MinimalPlugin/README.md](file://PluginDemo/01-MinimalPlugin/README.md)
-- [PluginDemo/01-MinimalPlugin/Plugin.cs](file://PluginDemo/01-MinimalPlugin/Plugin.cs)
+- [getting-started.md](file://docs/en/getting-started.md)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [DefaultConfigData.cs](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
+- [SiliconBeingBase.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingBase.cs)
+- [SoulFileManager.cs](file://src/SiliconLife.Core/SiliconBeing/SoulFileManager.cs)
+- [CuratorTool.cs](file://src/SiliconLife.Common/Tools/CuratorTool.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [Router.cs](file://src/SiliconLife.App/Web/Router.cs)
+- [DashboardController.cs](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
+- [BeingController.cs](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
+- [Plugin.cs (Minimal Plugin Demo)](file://PluginDemo/01-MinimalPlugin/README.md)
 </cite>
 
 ## Table of Contents
-1. [Introduction](#introduction)
-2. [Project Structure](#project-structure)
-3. [Core Components](#core-components)
-4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+1. Introduction
+2. Project Structure
+3. Core Components
+4. Architecture Overview
+5. Detailed Component Analysis
+6. Dependency Analysis
+7. Performance Considerations
+8. Troubleshooting Guide
+9. Conclusion
 
 ## Introduction
-Welcome to Silicon Life Collective. This guide helps you install, configure, and run the system for the first time. You will choose between two runtime versions:
-- Default (Console application): prioritizes security and simplicity, suitable for development and architecture verification.
-- Fast (Desktop application): optimized for performance and production, with a system tray and high-throughput storage.
+Silicon Life Collective is an AI agent framework that enables silicon beings to evolve by dynamically compiling and executing their own code at runtime. The system provides a single-process runtime with zero external dependencies, powered by Roslyn for dynamic compilation. You can create silicon beings, equip them with tools and plugins, and let them modify their behavior through self-generated code while remaining within a secure execution boundary.
 
-After installation, you will create your first Silicon Being, configure AI backends, and explore the Web UI.
+Key concepts:
+- Silicon being: An autonomous agent instance with identity, memory, tasks, timers, and tool access.
+- Tools: Capabilities exposed to silicon beings (e.g., chat, disk, network, knowledge).
+- Plugins: Extensibility units implementing a lifecycle interface and optionally declaring capabilities.
+
+This guide helps you install the project, build it, configure an AI backend, run the application, and create your first silicon being. It also introduces basic interaction patterns and demonstrates how silicon beings can use dynamic compilation to adapt themselves.
 
 ## Project Structure
-The repository is a .NET solution with multiple projects:
-- Core and shared libraries
-- Two application implementations: Default (console) and Fast (desktop)
-- Supporting projects for storage, UI, and tools
+The repository contains two main runtime variants:
+- Default version: Console app using file-based JSON storage; ideal for learning and debugging.
+- Fast version: Desktop app with high-performance in-memory storage and asynchronous persistence; suited for production.
+
+Both share core libraries and the web UI layer. The solution file builds all projects together.
 
 ```mermaid
 graph TB
-Root["Repository Root"]
-Src["src/"]
-Docs["docs/"]
-SL_Core["SiliconLife.Core/"]
-SL_Common["SiliconLife.Common/"]
-SL_App["SiliconLife.App/"]
-SL_Default["SiliconLife.Default/"]
-SL_Fast["SiliconLife.Fast/"]
-SL_Speedy["SiliconLife.Speedy/"]
-SL_SM["SiliconLife.Speedy.Manager/"]
-Root --> Src
-Root --> Docs
-Src --> SL_Core
-Src --> SL_Common
-Src --> SL_App
-Src --> SL_Default
-Src --> SL_Fast
-Src --> SL_Speedy
-Src --> SL_SM
+subgraph "Solution"
+S["SiliconLifeCollective.sln"]
+end
+subgraph "Core"
+C1["SiliconLife.Core"]
+C2["SiliconLife.Common"]
+C3["SiliconLife.App"]
+end
+subgraph "Runtimes"
+R1["SiliconLife.Default (Console)"]
+R2["SiliconLife.Fast (Desktop)"]
+end
+S --> R1
+S --> R2
+R1 --> C1
+R1 --> C2
+R1 --> C3
+R2 --> C1
+R2 --> C2
+R2 --> C3
 ```
 
 **Diagram sources**
-- [README.md:220-242](file://README.md#L220-L242)
-- [docs/en/getting-started.md:220-242](file://docs/en/getting-started.md#L220-L242)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
 
 **Section sources**
-- [README.md:220-242](file://README.md#L220-L242)
-- [docs/en/getting-started.md:220-242](file://docs/en/getting-started.md#L220-L242)
+- [README.md](file://README.md)
+- [getting-started.md](file://docs/en/getting-started.md)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
 
 ## Core Components
-- Default version (Console):
-  - Entry point initializes logging, configuration, storage, plugins, and the Web UI.
-  - Uses file-based storage and JSON logs.
-  - Suitable for development and security-focused scenarios.
+- SiliconBeingBase: Abstract base for all silicon beings, providing identity, soul content, per-being tool manager, permission manager, memory, task/timer systems, and state persistence.
+- SoulFileManager: Manages loading/saving the soul markdown for each being via IStorage.
+- CuratorTool: Provides administrative actions such as creating new silicon beings and persisting their soul content.
+- Dynamic compilation stack: CompilationCore performs in-memory Roslyn compilation; DynamicCompilationExecutor adds security scanning and controlled assembly references.
+- Web UI: Router and controllers expose a dashboard, being management, and configuration endpoints.
 
-- Fast version (Desktop):
-  - Entry point initializes Avalonia UI, tray/status window, high-performance storage, and the Web UI.
-  - Uses SpeedyPack in-memory storage with asynchronous persistence.
-  - Provides tray icon on Windows/macOS and a status window on Linux.
-
-- Configuration:
-  - Both versions share a common configuration base class and persist settings differently:
-    - Default: reads/writes config.json in the working directory.
-    - Fast: persists configuration inside the SpeedyPack registry.
-
-- AI backends:
-  - Ollama (local), DashScope (Aliyun), Volcengine Ark (cloud) are supported. Configuration keys differ by backend.
+These components work together to allow silicon beings to be created, configured, interacted with, and evolved through dynamic code.
 
 **Section sources**
-- [src/SiliconLife.Default/Program.cs:46-207](file://src/SiliconLife.Default/Program.cs#L46-L207)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:60-124](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L60-L124)
-- [src/SiliconLife.Fast/Program.cs:65-290](file://src/SiliconLife.Fast/Program.cs#L65-L290)
-- [src/SiliconLife.Fast/Config/DefaultConfigData.cs:38-76](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L38-L76)
-- [docs/en/getting-started.md:52-100](file://docs/en/getting-started.md#L52-L100)
+- [SiliconBeingBase.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingBase.cs)
+- [SoulFileManager.cs](file://src/SiliconLife.Core/SiliconBeing/SoulFileManager.cs)
+- [CuratorTool.cs](file://src/SiliconLife.Common/Tools/CuratorTool.cs)
+- [CompilationCore.cs](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [DynamicCompilationExecutor.cs](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
+- [Router.cs](file://src/SiliconLife.App/Web/Router.cs)
+- [DashboardController.cs](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
+- [BeingController.cs](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
 
 ## Architecture Overview
-The runtime starts with an application entry point that builds the core host, registers services, loads plugins, and launches the Web server. The Default and Fast versions differ in UI, storage, and platform integration.
+High-level flow from user to silicon being:
+- User runs the application (Default or Fast).
+- Web server starts and serves the UI.
+- User creates a silicon being via the UI or curator tool.
+- Being’s soul is persisted and loaded into memory.
+- Being interacts with tools and AI clients.
+- Being may compile and execute its own code safely.
 
 ```mermaid
 sequenceDiagram
-participant User as "User"
-participant App as "Program.cs (Selected)"
-participant Host as "CoreHost"
-participant Web as "WebHost"
-participant UI as "Web UI"
-User->>App : dotnet run (selected project)
-App->>App : Initialize logging, config, storage
-App->>Host : Build and StartAsync()
-Host-->>App : CoreHost ready
-App->>Web : StartAsync(port)
-Web-->>App : Web server started
-App->>UI : Open browser to http : //localhost : 8080
-UI-->>User : Dashboard, Beings, Chat, etc.
+participant U as "User"
+participant W as "Web Server"
+participant B as "BeingController"
+participant M as "SiliconBeingManager"
+participant F as "ISiliconBeingFactory"
+participant SF as "SoulFileManager"
+participant ST as "IStorage"
+U->>W : Open http : //localhost : 8080
+W->>B : GET /beings
+B-->>U : List of beings
+U->>B : Create being + soul.md
+B->>M : Create being
+M->>F : CreateBeing(id, name)
+F-->>M : SiliconBeingBase
+M->>SF : SaveSoul(storage, soulContent)
+SF->>ST : Write("soul.md", content)
+ST-->>SF : OK
+SF-->>M : OK
+M-->>B : Being created
+B-->>U : Success
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Default/Program.cs:233-285](file://src/SiliconLife.Default/Program.cs#L233-L285)
-- [src/SiliconLife.Fast/Program.cs:334-392](file://src/SiliconLife.Fast/Program.cs#L334-L392)
+- [BeingController.cs](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
+- [SiliconBeingBase.cs](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingBase.cs)
+- [SoulFileManager.cs](file://src/SiliconLife.Core/SiliconBeing/SoulFileManager.cs)
 
 ## Detailed Component Analysis
 
-### Default Version (Console Application)
-- Runtime mode: Console
-- Storage: File system (JSON)
-- Typical use: Development, debugging, security-first scenarios
-- Startup flow:
-  - Initializes logging providers
-  - Loads configuration from config.json
-  - Registers storage factories and services
-  - Starts CoreHost and WebHost
-  - Opens the Web UI in the default browser
+### Installation and Build
+- Prerequisites: .NET 9 SDK, Git, optional local/cloud AI backends.
+- Clone the repository and build using the solution file.
+- Choose a runtime:
+  - Default: console app with file-based storage.
+  - Fast: desktop app with SpeedyPack storage and tray/status window.
+
+Steps:
+1. Install .NET 9 SDK.
+2. Clone the repo.
+3. Build the solution.
+4. Configure AI client settings (global or per-being).
+5. Run the chosen runtime.
+
+**Section sources**
+- [getting-started.md](file://docs/en/getting-started.md)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
+
+### Initial Configuration
+- Global configuration is loaded from config.json and supports data directory, language, tick timeouts, minimum log level, AI client type and config, web port, skin, plugin directories, and user nickname.
+- Per-being AI client configuration can override global defaults.
+
+Configuration highlights:
+- DataDirectory: where all application data is stored.
+- AIClientType/AIConfig: select and configure an AI backend (Ollama, DashScope, Volcengine Ark, Herdsman, LongCat, QiniuAI).
+- WebPort: HTTP server port (default 8080).
+
+Runtime overrides:
+- Fast version supports --no-tray on Linux to skip auto-opening the browser.
+
+**Section sources**
+- [DefaultConfigData.cs](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
+- [getting-started.md](file://docs/en/getting-started.md)
+
+### Creating Your First Silicon Being
+You can create a silicon being via the Web UI or programmatically using the curator tool. The being’s soul defines personality, capabilities, and behavior.
+
+Typical steps:
+1. Open the Web UI at http://localhost:8080.
+2. Navigate to Being Management.
+3. Create a new being and provide a soul.md describing its role and behavior.
+4. Start the being and begin interacting.
+
+Programmatic creation:
+- Use the curator tool to create a being and persist its soul content.
+
+**Section sources**
+- [being-controller-path](file://src/SiliconLife.App/Web/Controllers/BeingController.cs)
+- [curator-tool-path](file://src/SiliconLife.Common/Tools/CuratorTool.cs)
+- [soul-manager-path](file://src/SiliconLife.Core/SiliconBeing/SoulFileManager.cs)
+
+### Basic Interaction Patterns
+- Chat: One-on-one and group chat sessions are supported.
+- Tasks and Timers: Beings can schedule work and periodic actions.
+- Memory and Knowledge: Beings maintain personal memory and can query knowledge graphs.
+- Tools: Beings call tools like Disk, Network, Calendar, Config, etc., subject to permissions.
+
+Interaction entry points:
+- Web UI Dashboard and Chat pages.
+- API endpoints under /api/* served by the router.
+
+**Section sources**
+- [router-path](file://src/SiliconLife.App/Web/Router.cs)
+- [dashboard-controller-path](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
+- [silicon-being-base-path](file://src/SiliconLife.Core/SiliconBeing/SiliconBeingBase.cs)
+
+### Self-Modifying Agents: Dynamic Code Compilation
+Silicon beings can generate and compile C# code at runtime to extend or change their behavior. The process includes:
+- Source generation by the being.
+- Security scanning and reference control.
+- In-memory compilation via Roslyn.
+- Instantiation and execution of the compiled type.
 
 ```mermaid
 flowchart TD
-Start(["Start Default"]) --> InitLogging["Initialize Console Logger"]
-InitLogging --> LoadConfig["Load config.json"]
-LoadConfig --> RegServices["Register Storage/Services"]
-RegServices --> StartHost["Start CoreHost"]
-StartHost --> StartWeb["Start WebHost on localhost:8080"]
-StartWeb --> OpenBrowser["Open Web UI in browser"]
-OpenBrowser --> End(["Ready"])
+Start(["Start"]) --> Generate["Generate C# source code"]
+Generate --> Scan["Security scan and allowed references"]
+Scan --> Compile["Compile in-memory with Roslyn"]
+Compile --> Result{"Success?"}
+Result --> |No| Errors["Return compilation errors"]
+Result --> |Yes| Instantiate["Instantiate target type"]
+Instantiate --> Execute["Execute logic"]
+Execute --> End(["Done"])
+Errors --> End
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Default/Program.cs:46-194](file://src/SiliconLife.Default/Program.cs#L46-L194)
+- [compilation-core-path](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [dynamic-executor-path](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
 
 **Section sources**
-- [src/SiliconLife.Default/Program.cs:46-194](file://src/SiliconLife.Default/Program.cs#L46-L194)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:60-124](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L60-L124)
-- [src/SiliconLife.Default/SiliconLife.Default.csproj:16-27](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L16-L27)
+- [compilation-core-path](file://src/SiliconLife.Core/Compilation/CompilationCore.cs)
+- [dynamic-executor-path](file://src/SiliconLife.Core/Compilation/DynamicCompilationExecutor.cs)
 
-### Fast Version (Desktop Application)
-- Runtime mode: Desktop (system tray on Windows/macOS; status window on Linux)
-- Storage: SpeedyPack registry with in-memory cache and async persistence
-- Startup flow:
-  - Initializes Avalonia and logging
-  - Loads configuration from SpeedyPack
-  - Registers high-performance storage and services
-  - Starts CoreHost and WebHost
-  - Creates tray/status window and optionally opens the browser
+### Plugins and Capability Declarations
+Plugins implement a lifecycle interface and can declare capabilities to relax specific security rules during loading. Examples include FileIO, Network, Process, and AI capabilities. Stacking multiple capabilities is supported.
 
-```mermaid
-flowchart TD
-Start(["Start Fast"]) --> InitAva["Initialize Avalonia"]
-InitAva --> InitLogging["Initialize Speedy Logger"]
-InitLogging --> LoadConfig["Load config from SpeedyPack"]
-LoadConfig --> RegServices["Register Speedy Storage/Services"]
-RegServices --> StartHost["Start CoreHost"]
-StartHost --> StartWeb["Start WebHost on localhost:8080"]
-StartWeb --> TrayCheck{"Linux?"}
-TrayCheck --> |No| TrayIcon["Initialize Tray Icon"]
-TrayCheck --> |Yes| StatusWin["Show Status Window<br/>Optionally open browser"]
-TrayIcon --> End(["Ready"])
-StatusWin --> End
-```
-
-**Diagram sources**
-- [src/SiliconLife.Fast/Program.cs:65-290](file://src/SiliconLife.Fast/Program.cs#L65-L290)
+- Minimal plugin demo shows the IPlugin interface and lifecycle order.
+- Capability examples demonstrate how declarations affect allowed namespaces and services.
 
 **Section sources**
-- [src/SiliconLife.Fast/Program.cs:65-290](file://src/SiliconLife.Fast/Program.cs#L65-L290)
-- [src/SiliconLife.Fast/Config/DefaultConfigData.cs:38-76](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L38-L76)
-- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:11-37](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L11-L37)
-
-### Configuration and First-Time Setup
-- Prerequisites:
-  - .NET 9 SDK
-  - Git
-  - Optional: Ollama (local AI), DashScope API key (cloud AI), Volcengine Ark API key (cloud AI)
-
-- Steps:
-  1. Clone the repository and build the solution.
-  2. Configure AI backend in the configuration file or via the Web UI.
-  3. Run the selected project:
-     - Default: dotnet run in the Default project
-     - Fast: dotnet run in the Fast project (with optional --no-tray on Linux)
-  4. Access the Web UI at http://localhost:8080.
-
-- Configuration locations:
-  - Default: config.json in the project’s output directory
-  - Fast: stored inside the SpeedyPack registry
-
-- First Silicon Being:
-  - Navigate to the Beings section in the Web UI
-  - Create a new being and define its soul content
-  - Start the being
-
-**Section sources**
-- [docs/en/getting-started.md:29-140](file://docs/en/getting-started.md#L29-L140)
-- [docs/en/getting-started.md:141-168](file://docs/en/getting-started.md#L141-L168)
-- [src/SiliconLife.Default/Config/DefaultConfigData.cs:37-58](file://src/SiliconLife.Default/Config/DefaultConfigData.cs#L37-L58)
-- [src/SiliconLife.Fast/Config/DefaultConfigData.cs:32-36](file://src/SiliconLife.Fast/Config/DefaultConfigData.cs#L32-L36)
-
-### Plugin System Basics
-- Every plugin implements the IPlugin interface with lifecycle methods: OnLoad, OnStart, OnStop, OnUnload.
-- Plugins are loaded in an isolated context and must avoid forbidden namespaces.
-- The Minimal Plugin demo illustrates the interface and lifecycle.
-
-```mermaid
-classDiagram
-class IPlugin {
-+string Id
-+string Version
-+GetName(language) string
-+GetDescription(language) string
-+GetAuthor(language) string
-+OnLoad() void
-+OnStart() void
-+OnStop() void
-+OnUnload() void
-}
-class MinimalPlugin {
-+string Id
-+string Version
-+GetName(language) string
-+GetDescription(language) string
-+GetAuthor(language) string
-+OnLoad() void
-+OnStart() void
-+OnStop() void
-+OnUnload() void
-}
-IPlugin <|.. MinimalPlugin
-```
-
-**Diagram sources**
-- [PluginDemo/01-MinimalPlugin/README.md:9-22](file://PluginDemo/01-MinimalPlugin/README.md#L9-L22)
-- [PluginDemo/01-MinimalPlugin/Plugin.cs:22-69](file://PluginDemo/01-MinimalPlugin/Plugin.cs#L22-L69)
-
-**Section sources**
-- [PluginDemo/01-MinimalPlugin/README.md:34-48](file://PluginDemo/01-MinimalPlugin/README.md#L34-L48)
-- [PluginDemo/01-MinimalPlugin/Plugin.cs:35-68](file://PluginDemo/01-MinimalPlugin/Plugin.cs#L35-L68)
+- [minimal-plugin-readme](file://PluginDemo/01-MinimalPlugin/README.md)
 
 ## Dependency Analysis
-- Default vs Fast differences:
-  - Default depends on file-based storage and console logging.
-  - Fast depends on Avalonia, SpeedyPack, and platform-specific tray/status windows.
-- Shared dependencies:
-  - Core and Common projects are referenced by both Default and Fast.
-  - App project provides web controllers, views, and UI infrastructure.
+The Default and Fast runtimes depend on shared core and common libraries. The Fast runtime additionally integrates SpeedyPack and a manager UI.
 
 ```mermaid
 graph LR
-Default["SiliconLife.Default.csproj"] --> Core["SiliconLife.Core"]
-Default --> Common["SiliconLife.Common"]
-Default --> App["SiliconLife.App"]
-Fast["SiliconLife.Fast.csproj"] --> Core
-Fast --> Common
-Fast --> App
-Fast --> Speedy["SiliconLife.Speedy"]
-Fast --> SM["SiliconLife.Speedy.Manager"]
+SL["SiliconLifeCollective.sln"] --> DEF["SiliconLife.Default"]
+SL --> FAST["SiliconLife.Fast"]
+DEF --> CORE["SiliconLife.Core"]
+DEF --> COMMON["SiliconLife.Common"]
+DEF --> APP["SiliconLife.App"]
+FAST --> CORE
+FAST --> COMMON
+FAST --> APP
+FAST --> SPEEDY["SiliconLife.Speedy"]
+FAST --> SPEEDY_MGR["SiliconLife.Speedy.Manager"]
 ```
 
 **Diagram sources**
-- [src/SiliconLife.Default/SiliconLife.Default.csproj:3-7](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L3-L7)
-- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:3-9](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L3-L9)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
 
 **Section sources**
-- [src/SiliconLife.Default/SiliconLife.Default.csproj:3-7](file://src/SiliconLife.Default/SiliconLife.Default.csproj#L3-L7)
-- [src/SiliconLife.Fast/SiliconLife.Fast.csproj:3-9](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj#L3-L9)
+- [SiliconLifeCollective.sln](file://SiliconLifeCollective.sln)
+- [SiliconLife.Default.csproj](file://src/SiliconLife.Default/SiliconLife.Default.csproj)
+- [SiliconLife.Fast.csproj](file://src/SiliconLife.Fast/SiliconLife.Fast.csproj)
 
 ## Performance Considerations
-- Default:
-  - Lower memory footprint; suitable for constrained environments.
-  - Slower I/O due to file system storage.
-- Fast:
-  - Higher memory usage but optimized throughput.
-  - Uses SpeedyPack for fast reads/writes and asynchronous persistence.
-- Recommendations:
-  - Prefer Default for development and security testing.
-  - Migrate to Fast for production and heavy workloads.
+- Prefer the Fast runtime for production due to in-memory storage and asynchronous persistence.
+- Tune tick timeouts and watchdog settings in configuration for responsiveness.
+- Use appropriate logging levels to balance observability and overhead.
+- Limit heavy tool usage (network, disk) and prefer batch operations when possible.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
-Common issues and resolutions:
-- Build fails due to missing dependencies:
-  - Run dotnet restore and dotnet build.
-- .NET SDK not found:
-  - Install .NET 9 SDK and verify with dotnet --version.
-- Ollama connection refused:
-  - Ensure Ollama is running and the model is pulled.
-- Port already in use:
-  - Kill the process using port 8080 or change the configured port.
-- Out of memory:
-  - Reduce concurrent beings or clean old data; adjust GC settings for Default.
-- Web UI not accessible:
-  - Verify the server is running and the URL is correct; check firewall and logs.
-- Storage issues (Default):
-  - Check file permissions and disk space.
-- SpeedyPack corruption (Fast):
-  - Use the Speedy Manager tool to check and repair .spk files.
+Common setup issues and resolutions:
+- Ollama connection refused: Ensure Ollama is running and accessible at the configured endpoint.
+- Model not found: Pull the required model in Ollama before starting the being.
+- Port already in use: Change the web port in configuration or terminate the process occupying the port.
+- Config load/save errors: Verify config.json path and write permissions; check logs for detailed messages.
+
+For more details, consult the getting started documentation and the built-in help system in the Web UI.
 
 **Section sources**
-- [docs/en/troubleshooting.md:9-37](file://docs/en/troubleshooting.md#L9-L37)
-- [docs/en/troubleshooting.md:40-76](file://docs/en/troubleshooting.md#L40-L76)
-- [docs/en/troubleshooting.md:109-130](file://docs/en/troubleshooting.md#L109-L130)
-- [docs/en/troubleshooting.md:145-172](file://docs/en/troubleshooting.md#L145-L172)
-- [docs/en/troubleshooting.md:217-253](file://docs/en/troubleshooting.md#L217-L253)
-- [docs/en/troubleshooting.md:256-309](file://docs/en/troubleshooting.md#L256-L309)
+- [getting-started.md](file://docs/en/getting-started.md)
+- [DefaultConfigData.cs](file://src/SiliconLife.Default/Config/DefaultConfigData.cs)
 
 ## Conclusion
-You now have the essentials to install, run, and configure Silicon Life Collective. Start with the Default version to validate the architecture, then move to the Fast version for production. Use the Web UI to manage beings, permissions, and workflows, and consult the troubleshooting guide when issues arise.
+You now have the essentials to set up Silicon Life Collective, configure an AI backend, and create your first silicon being. Explore tools, plugins, and dynamic compilation to enable self-modifying agents. For deeper dives, review architecture, security, and development guides linked from the documentation index.
 
 [No sources needed since this section summarizes without analyzing specific files]
-
-## Appendices
-
-### Quick Start Checklist
-- Install .NET 9 SDK and Git
-- Clone and build the solution
-- Configure an AI backend (Ollama, DashScope, or Volcengine Ark)
-- Run the chosen project (Default or Fast)
-- Open http://localhost:8080 and create your first Silicon Being
-
-**Section sources**
-- [docs/en/getting-started.md:29-140](file://docs/en/getting-started.md#L29-L140)
-
-### Basic Usage Examples
-- Access the Web UI at http://localhost:8080
-- Navigate to Beings and create a new Silicon Being
-- Configure permissions and tool access as needed
-- Use the Chat interface to interact with your being
-
-**Section sources**
-- [docs/en/web-ui-guide.md:11-37](file://docs/en/web-ui-guide.md#L11-L37)
-- [docs/en/web-ui-guide.md:81-90](file://docs/en/web-ui-guide.md#L81-L90)

@@ -2,19 +2,20 @@
 
 <cite>
 **Referenced Files in This Document**
-- [Controller.cs](file://src/SiliconLife.App/Web/Controller.cs)
-- [Router.cs](file://src/SiliconLife.App/Web/Router.cs)
 - [WebHost.cs](file://src/SiliconLife.App/Web/WebHost.cs)
-- [WebSecurity.cs](file://src/SiliconLife.App/Web/WebSecurity.cs)
+- [Router.cs](file://src/SiliconLife.App/Web/Router.cs)
+- [Controller.cs](file://src/SiliconLife.App/Web/Controller.cs)
 - [SSEHandler.cs](file://src/SiliconLife.App/Web/SSEHandler.cs)
-- [ComponentBase.cs](file://src/SiliconLife.App/Web/Component/ComponentBase.cs)
-- [Behavior.cs](file://src/SiliconLife.App/Web/Component/Behavior.cs)
-- [AComponent.cs](file://src/SiliconLife.App/Web/Component/AComponent.cs)
-- [ButtonComponent.cs](file://src/SiliconLife.App/Web/Component/ButtonComponent.cs)
-- [InputComponent.cs](file://src/SiliconLife.App/Web/Component/InputComponent.cs)
-- [FormComponent.cs](file://src/SiliconLife.App/Web/Component/FormComponent.cs)
-- [TableComponent.cs](file://src/SiliconLife.App/Web/Component/TableComponent.cs)
+- [WebSecurity.cs](file://src/SiliconLife.App/Web/WebSecurity.cs)
 - [ISkin.cs](file://src/SiliconLife.App/Web/ISkin.cs)
+- [H.cs](file://src/SiliconLife.App/Web/H.cs)
+- [CssBuilder.cs](file://src/SiliconLife.App/Web/CssBuilder.cs)
+- [JsBuilder.cs](file://src/SiliconLife.App/Web/JsBuilder.cs)
+- [DashboardController.cs](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs)
+- [ChatController.cs](file://src/SiliconLife.App/Web/Controllers/ChatController.cs)
+- [InitController.cs](file://src/SiliconLife.App/Web/Controllers/InitController.cs)
+- [DashboardViewModel.cs](file://src/SiliconLife.App/Web/Models/DashboardViewModel.cs)
+- [ChatViewModel.cs](file://src/SiliconLife.App/Web/Models/ChatViewModel.cs)
 </cite>
 
 ## Table of Contents
@@ -30,124 +31,114 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document describes the Web Interface system responsible for management and monitoring of the platform. It covers the controller architecture, routing system, web host configuration, UI components, skin theming, real-time communication via Server-Sent Events (SSE), and the RESTful API surface exposed by controllers. It also outlines component interaction patterns, security controls, and operational guidance for responsiveness, accessibility, and cross-browser compatibility.
+This document explains the web interface system implemented in the application, focusing on:
+- The embedded HTTP server and request lifecycle
+- MVC-like controller architecture with routing and view rendering
+- Server-Sent Events (SSE) for real-time communication
+- Skin-based theming system and component composition
+- Authentication integration points and security middleware
+- Performance optimization techniques and responsive design considerations
+
+The system is built around a lightweight HttpListener-based server, a route-to-controller dispatcher, strongly-typed controllers that render views via an HTML DSL and CSS/JS builders, and a skin abstraction to theme pages consistently.
 
 ## Project Structure
-The Web Interface resides under src/SiliconLife.App/Web and is composed of:
-- Infrastructure: Controller base, Router, WebHost, WebSecurity, SSEHandler
-- UI framework: ComponentBase and a library of UI components (anchor, button, input, form, table, and others)
-- Theming: ISkin interface and SkinManager for theme selection and rendering
+The web subsystem resides under src/SiliconLife.App/Web and includes:
+- Hosting and routing: WebHost, Router
+- Controller base and helpers: Controller
+- Real-time events: SSEHandler
+- Security utilities: WebSecurity
+- Theming and UI builders: ISkin, H, CssBuilder, JsBuilder
+- Controllers and models: Controllers/*, Models/*
 
 ```mermaid
 graph TB
-subgraph "Web Host"
+subgraph "Hosting"
 WH["WebHost"]
 RT["Router"]
-SEC["WebSecurity"]
-SSE["SSEHandler"]
 end
 subgraph "Controllers"
-CTRL["Controller (base)"]
-DASH["DashboardController"]
-CHAT["ChatController"]
-BEING["BeingController"]
-LOG["LogController"]
-PERM["PermissionController"]
-TIMER["TimerController"]
-TASK["TaskController"]
-USAGE["UsageController"]
-AUDIT["AuditController"]
-CONFIG["ConfigController"]
-MEM["MemoryController"]
-KNOW["KnowledgeController"]
-PROJ["ProjectController"]
-EXEC["ExecutorController"]
-CODE["CodeBrowserController"]
-HELP["HelpController"]
-INIT["InitController"]
-SYS["SystemController"]
-TOOLPERM["ToolPermissionController"]
+DC["DashboardController"]
+CC["ChatController"]
+IC["InitController"]
 end
-subgraph "UI Layer"
-CMP["ComponentBase"]
-BTN["ButtonComponent"]
-INP["InputComponent"]
-FRM["FormComponent"]
-TAB["TableComponent"]
-SKIN["ISkin / SkinManager"]
+subgraph "Views & Models"
+VM1["DashboardViewModel"]
+VM2["ChatViewModel"]
+end
+subgraph "Realtime"
+SSE["SSEHandler"]
+end
+subgraph "Theming & Builders"
+SKIN["ISkin + SkinManager"]
+HDSL["H (HTML DSL)"]
+CSSB["CssBuilder"]
+JSB["JsBuilder"]
+end
+subgraph "Security"
+SEC["WebSecurity"]
 end
 WH --> RT
-RT --> CTRL
-RT --> SSE
-RT --> SEC
-CTRL --> DASH
-CTRL --> CHAT
-CTRL --> BEING
-CTRL --> LOG
-CTRL --> PERM
-CTRL --> TIMER
-CTRL --> TASK
-CTRL --> USAGE
-CTRL --> AUDIT
-CTRL --> CONFIG
-CTRL --> MEM
-CTRL --> KNOW
-CTRL --> PROJ
-CTRL --> EXEC
-CTRL --> CODE
-CTRL --> HELP
-CTRL --> INIT
-CTRL --> SYS
-CTRL --> TOOLPERM
-CMP --> BTN
-CMP --> INP
-CMP --> FRM
-CMP --> TAB
-SKIN --> RT
+RT --> DC
+RT --> CC
+RT --> IC
+DC --> VM1
+CC --> VM2
+CC --> SSE
+DC --> SKIN
+CC --> SKIN
+IC --> SKIN
+DC --> HDSL
+CC --> HDSL
+IC --> HDSL
+DC --> CSSB
+CC --> CSSB
+IC --> CSSB
+DC --> JSB
+CC --> JSB
+IC --> JSB
+RT -. optional .-> SEC
 ```
 
 **Diagram sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-- [Router.cs:32-170](file://src/SiliconLife.App/Web/Router.cs#L32-L170)
-- [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
-- [SSEHandler.cs:26-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L109)
-- [WebSecurity.cs:36-164](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L164)
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [ButtonComponent.cs:19-135](file://src/SiliconLife.App/Web/Component/ButtonComponent.cs#L19-L135)
-- [InputComponent.cs:19-180](file://src/SiliconLife.App/Web/Component/InputComponent.cs#L19-L180)
-- [FormComponent.cs:19-132](file://src/SiliconLife.App/Web/Component/FormComponent.cs#L19-L132)
-- [TableComponent.cs:19-129](file://src/SiliconLife.App/Web/Component/TableComponent.cs#L19-L129)
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
+- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
+- [Router.cs:23-364](file://src/SiliconLife.App/Web/Router.cs#L23-L364)
+- [DashboardController.cs:18-94](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L18-L94)
+- [ChatController.cs:25-800](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L25-L800)
+- [InitController.cs:24-800](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L24-L800)
+- [SSEHandler.cs:26-334](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L334)
+- [ISkin.cs:54-175](file://src/SiliconLife.App/Web/ISkin.cs#L54-L175)
+- [H.cs:8-283](file://src/SiliconLife.App/Web/H.cs#L8-L283)
+- [CssBuilder.cs:19-192](file://src/SiliconLife.App/Web/CssBuilder.cs#L19-L192)
+- [JsBuilder.cs:26-527](file://src/SiliconLife.App/Web/JsBuilder.cs#L26-L527)
+- [WebSecurity.cs:36-165](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L165)
 
 **Section sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-- [Router.cs:32-170](file://src/SiliconLife.App/Web/Router.cs#L32-L170)
-- [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
-- [SSEHandler.cs:26-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L109)
-- [WebSecurity.cs:36-164](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L164)
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
+- [WebHost.cs:19-179](file://src/SiliconLife.App/Web/WebHost.cs#L19-L179)
+- [Router.cs:23-364](file://src/SiliconLife.App/Web/Router.cs#L23-L364)
 
 ## Core Components
-- Controller base: Provides HTTP response helpers (HTML, JSON, text), cookies, headers, status codes, AJAX detection, and request body parsing.
-- Router: Registers routes for controllers, matches requests to controller factories, handles static file detection, and manages initialization redirects.
-- WebHost: Starts/stops an HttpListener, accepts requests asynchronously, and delegates to Router.
-- WebSecurity: Defines security attributes and IP allow/deny lists; supports loading from configuration.
-- SSEHandler: Manages SSE connections, heartbeats, broadcasting to users/channels/all, and sending chat history to clients.
-- ComponentBase and UI components: Declarative UI builder with chainable setters and a Behavior system for client-side JS orchestration.
-- ISkin and SkinManager: Define theme contracts and manage theme discovery and activation.
+- WebHost: Starts/stops an HttpListener, accepts connections, and delegates each request to the Router. It provides a builder pattern for configuration and safe shutdown.
+- Router: Central URL mapper that matches HTTP method and path (including parameterized segments like {id}) to controller factories. It also handles first-run initialization redirects and exposes SSE handling.
+- Controller: Abstract base providing response helpers (RenderHtml, RenderJson, Redirect), request accessors (GetQueryValue, GetRequestBody, GetJsonBody), cookie/header utilities, and IP extraction.
+- SSEHandler: Manages long-lived text/event-stream connections, heartbeat, per-user/channel broadcasting, and history replay.
+- WebSecurity: Optional IP allow/deny list manager used as middleware before routing.
+- Theming and UI: ISkin defines theme variables and layout; SkinManager discovers and resolves skins. H builds HTML trees safely; CssBuilder generates CSS including variables and media queries; JsBuilder composes JavaScript ASTs into strings.
+
+Key responsibilities and interactions are illustrated below.
 
 **Section sources**
+- [WebHost.cs:39-151](file://src/SiliconLife.App/Web/WebHost.cs#L39-L151)
+- [Router.cs:238-364](file://src/SiliconLife.App/Web/Router.cs#L238-L364)
 - [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
-- [Router.cs:23-170](file://src/SiliconLife.App/Web/Router.cs#L23-L170)
-- [WebHost.cs:19-144](file://src/SiliconLife.App/Web/WebHost.cs#L19-L144)
-- [WebSecurity.cs:36-164](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L164)
-- [SSEHandler.cs:26-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L109)
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
+- [SSEHandler.cs:26-268](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L268)
+- [WebSecurity.cs:36-165](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L165)
+- [ISkin.cs:54-175](file://src/SiliconLife.App/Web/ISkin.cs#L54-L175)
+- [H.cs:8-283](file://src/SiliconLife.App/Web/H.cs#L8-L283)
+- [CssBuilder.cs:19-192](file://src/SiliconLife.App/Web/CssBuilder.cs#L19-L192)
+- [JsBuilder.cs:26-527](file://src/SiliconLife.App/Web/JsBuilder.cs#L26-L527)
 
 ## Architecture Overview
-The system uses a minimal HTTP server with a request router delegating to controller instances. Controllers render HTML or JSON responses. SSE provides real-time updates. UI components are rendered server-side and styled via themes.
+End-to-end request flow from client to controller and back to response:
 
 ```mermaid
 sequenceDiagram
@@ -155,49 +146,91 @@ participant Client as "Browser"
 participant Host as "WebHost"
 participant Router as "Router"
 participant Ctrl as "Controller"
+participant View as "View/Model"
 participant SSE as "SSEHandler"
-Client->>Host : HTTP request
-Host->>Router : HandleRequest(context)
-Router->>Router : MatchRoute(path, method)
+Client->>Host : "HTTP Request"
+Host->>Router : "HandleRequest(context)"
+Router->>Router : "MatchRoute(method, path)"
 alt Route found
-Router->>Ctrl : Instantiate and SetContext
-Ctrl->>Ctrl : Handle()
-alt SSE endpoint
-Router->>SSE : HandleSSERequest(context, userId, channelId)
-SSE-->>Client : text/event-stream
-else Regular controller
-Ctrl-->>Client : HTML/JSON response
+Router->>Ctrl : "Instantiate + SetContext"
+Ctrl->>Ctrl : "Handle()"
+alt Page render
+Ctrl->>View : "Build ViewModel"
+View-->>Ctrl : "HTML string"
+Ctrl-->>Client : "RenderHtml(html)"
+else API endpoint
+Ctrl-->>Client : "RenderJson(data)"
+else SSE stream
+Ctrl->>SSE : "HandleSSE(userId, channelId)"
+SSE-->>Client : "text/event-stream"
 end
 else No route
-Router-->>Client : 404
+Router-->>Client : "404 Not Found"
 end
 ```
 
 **Diagram sources**
-- [WebHost.cs:122-144](file://src/SiliconLife.App/Web/WebHost.cs#L122-L144)
-- [Router.cs:233-289](file://src/SiliconLife.App/Web/Router.cs#L233-L289)
-- [Router.cs:220-231](file://src/SiliconLife.App/Web/Router.cs#L220-L231)
-- [Controller.cs:35-81](file://src/SiliconLife.App/Web/Controller.cs#L35-L81)
+- [WebHost.cs:96-144](file://src/SiliconLife.App/Web/WebHost.cs#L96-L144)
+- [Router.cs:238-315](file://src/SiliconLife.App/Web/Router.cs#L238-L315)
+- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
 - [SSEHandler.cs:69-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L69-L109)
 
 ## Detailed Component Analysis
 
-### Controller Architecture
-- Responsibilities: Encapsulate HTTP context, provide response helpers, parse query/body, manage cookies/headers/status, detect AJAX, extract client IP.
-- Usage pattern: Controllers inherit from Controller, set context via Router, and call RenderHtml/RenderJson/Redirect as appropriate.
+### HTTP Server and Routing
+- WebHost listens on a configurable port, logs requests, and dispatches to Router. It ensures graceful stop and error responses.
+- Router supports:
+  - Method-prefixed routes (e.g., GET:/api/chat/send, POST:/api/chat/send)
+  - Parameterized paths using {param} placeholders
+  - First-run initialization gating with redirects to /init or /chat
+  - Static file extension detection for bypassing dynamic logic
+  - SSE delegation via HandleSSE
+
+```mermaid
+flowchart TD
+Start(["Incoming Request"]) --> CheckInit["Check initialized state<br/>and help/static exceptions"]
+CheckInit --> |Redirect| RedirectResp["Send 302 redirect"]
+CheckInit --> Match["MatchRoute(method, path)"]
+Match --> |Found| Instantiate["Create controller instance<br/>SetContext(context, params)"]
+Instantiate --> Handle["controller.Handle()"]
+Handle --> Response{"Response type?"}
+Response --> |HTML| RenderHtml["RenderHtml(html)"]
+Response --> |JSON| RenderJson["RenderJson(data)"]
+Response --> |SSE| SSECall["router.HandleSSE(...)"]
+Match --> |Not found| NotFound["Send 404"]
+```
+
+**Diagram sources**
+- [Router.cs:238-315](file://src/SiliconLife.App/Web/Router.cs#L238-L315)
+- [Router.cs:296-342](file://src/SiliconLife.App/Web/Router.cs#L296-L342)
+- [Router.cs:344-362](file://src/SiliconLife.App/Web/Router.cs#L344-L362)
+
+**Section sources**
+- [WebHost.cs:39-151](file://src/SiliconLife.App/Web/WebHost.cs#L39-L151)
+- [Router.cs:23-175](file://src/SiliconLife.App/Web/Router.cs#L23-L175)
+- [Router.cs:238-364](file://src/SiliconLife.App/Web/Router.cs#L238-L364)
+
+### MVC-like Controller Architecture
+- Controllers extend Controller and implement Handle(), which dispatches to action methods based on path.
+- Views are rendered by composing View classes with ViewModels; controllers populate ViewModels and call view.Render(vm).
+- JSON APIs return anonymous objects serialized to camelCase JSON.
+
+Examples:
+- DashboardController renders dashboard page and serves stats/metrics endpoints.
+- ChatController renders chat page, manages SSE, lists conversations/messages, sends messages, stops AI thinking, and uploads files.
+- InitController drives first-run setup, language selection, skin preview, and dynamic AI client configuration.
 
 ```mermaid
 classDiagram
 class Controller {
-+SetContext(context, parameters)
 +Handle()
-+RenderHtml(html, statusCode)
-+RenderJson(data, statusCode)
++RenderHtml(html)
++RenderJson(data)
 +RenderText(text, contentType, statusCode)
 +Redirect(location, statusCode)
-+GetQueryValue(key, defaultValue)
++GetQueryValue(key, default)
 +GetRequestBody()
-+GetJsonBody~T~()
++GetJsonBody<T>()
 +SetCookie(name, value, expiresMinutes)
 +GetCookie(name)
 +SetHeader(name, value)
@@ -205,158 +238,106 @@ class Controller {
 +IsAjaxRequest()
 +GetClientIp()
 }
+class DashboardController {
++Handle()
+-Index()
+-GetStats()
+-GetMetrics()
+}
+class ChatController {
++Handle()
+-Index()
+-HandleSSE()
+-GetConversations()
+-GetMessages()
+-GetHistory()
+-SendMessage()
+-StopThinking()
+-UploadFile()
+}
+class InitController {
++Handle()
+-ShowFormInternal(error)
+-HandlePost()
+-HandleBrowse()
+-HandleGetAIConfigMetadata()
+}
+Controller <|-- DashboardController
+Controller <|-- ChatController
+Controller <|-- InitController
 ```
 
 **Diagram sources**
 - [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
+- [DashboardController.cs:18-94](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L18-L94)
+- [ChatController.cs:25-800](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L25-L800)
+- [InitController.cs:24-800](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L24-L800)
 
 **Section sources**
-- [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
+- [DashboardController.cs:33-93](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L93)
+- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
+- [InitController.cs:39-65](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L65)
 
-### Routing System
-- Registration: Router.RegisterController registers controllers for specific paths and HTTP methods, including dynamic segments like {id}.
-- Matching: TryMatchPattern compares route patterns to incoming paths, extracting parameters.
-- Initialization gating: Routes redirect unauthenticated users to /init unless accessing help or static assets.
+### View Rendering System
+- H DSL: Type-safe HTML tree building with attributes, children, and escaping. Provides helper constructors for common tags and utility methods.
+- CssBuilder: Generates CSS with variables, selectors, media queries, keyframes, and inline styles.
+- JsBuilder: Composes JavaScript AST nodes (expressions, control flow, functions) into valid JS code.
 
-```mermaid
-flowchart TD
-Start(["Incoming request"]) --> CheckInit["Check initialized and path"]
-CheckInit --> |Not initialized & not help/static| RedirectInit["302 to /init"]
-CheckInit --> |Initialized & root| RedirectChat["302 to /chat"]
-CheckInit --> Match["MatchRoute(path, method)"]
-Match --> Found{"Controller found?"}
-Found --> |Yes| Invoke["Instantiate controller<br/>SetContext + Handle()"]
-Found --> |No| NotFound["404 Not Found"]
-Invoke --> End(["Response sent"])
-RedirectInit --> End
-RedirectChat --> End
-NotFound --> End
-```
-
-**Diagram sources**
-- [Router.cs:233-289](file://src/SiliconLife.App/Web/Router.cs#L233-L289)
-- [Router.cs:291-337](file://src/SiliconLife.App/Web/Router.cs#L291-L337)
+Usage patterns:
+- Controllers build ViewModels and pass them to View.Render(vm).
+- Views use H, CssBuilder, and JsBuilder to compose final HTML output.
+- Skins provide theme variables and custom styles/scripts injected into the page.
 
 **Section sources**
-- [Router.cs:32-170](file://src/SiliconLife.App/Web/Router.cs#L32-L170)
-- [Router.cs:233-289](file://src/SiliconLife.App/Web/Router.cs#L233-L289)
-- [Router.cs:291-337](file://src/SiliconLife.App/Web/Router.cs#L291-L337)
+- [H.cs:8-283](file://src/SiliconLife.App/Web/H.cs#L8-L283)
+- [CssBuilder.cs:19-192](file://src/SiliconLife.App/Web/CssBuilder.cs#L19-L192)
+- [JsBuilder.cs:26-527](file://src/SiliconLife.App/Web/JsBuilder.cs#L26-L527)
 
-### Web Host Configuration
-- Starts HttpListener on localhost with configured port.
-- Accepts requests asynchronously and delegates to Router.
-- Handles exceptions and ensures graceful shutdown.
+### SSE Real-Time Communication Handler
+- SSEHandler maintains active connections, sends periodic heartbeats, and supports broadcasting to user, channel, or all clients.
+- ChatController connects to SSE at /api/chat/stream with optional channelId query parameter.
+- History replay is supported to send previous messages upon connection.
 
 ```mermaid
 sequenceDiagram
-participant App as "App"
-participant WH as "WebHost"
-participant L as "HttpListener"
-participant R as "Router"
-App->>WH : StartAsync()
-WH->>L : Start()
-loop Accept loop
-WH->>L : GetContextAsync()
-L-->>WH : HttpListenerContext
-WH->>R : HandleRequest(context)
-end
-App->>WH : StopAsync()
-WH->>L : Stop()
-```
-
-**Diagram sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-
-**Section sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-
-### Real-Time Communication via SSE
-- SSEHandler maintains a list of connected clients, sends periodic heartbeats, and supports targeted broadcasts to users, channels, or all.
-- Router exposes an SSE endpoint that delegates to SSEHandler.HandleSSERequest.
-
-```mermaid
-sequenceDiagram
-participant Client as "Browser"
+participant Browser as "Browser"
+participant ChatCtrl as "ChatController"
 participant Router as "Router"
 participant SSE as "SSEHandler"
-participant C as "SSEClient"
-Client->>Router : GET /sse?userId=...&channelId=...
-Router->>SSE : HandleSSERequest(context, userId, channelId)
-SSE->>C : Create SSEClient
-SSE-->>Client : : connected\\n\\n
-loop Heartbeat
-SSE->>C : SendEvent("heartbeat", {timestamp})
-end
-Client-->>SSE : Close/Disconnect
-SSE->>C : RemoveClient
+Browser->>ChatCtrl : "GET /api/chat/stream?channelId=..."
+ChatCtrl->>Router : "HandleSSE(Context, userId, channelId)"
+Router->>SSE : "HandleSSERequest(context, userId, channelId)"
+SSE-->>Browser : "text/event-stream"
+SSE-->>Browser : "event : heartbeat"
+SSE-->>Browser : "event : history (messages)"
+SSE-->>Browser : "event : ... (real-time updates)"
 ```
 
 **Diagram sources**
-- [Router.cs:220-231](file://src/SiliconLife.App/Web/Router.cs#L220-L231)
+- [ChatController.cs:213-233](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L213-L233)
+- [Router.cs:225-236](file://src/SiliconLife.App/Web/Router.cs#L225-L236)
 - [SSEHandler.cs:69-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L69-L109)
-- [SSEHandler.cs:42-67](file://src/SiliconLife.App/Web/SSEHandler.cs#L42-L67)
+- [SSEHandler.cs:184-222](file://src/SiliconLife.App/Web/SSEHandler.cs#L184-L222)
 
 **Section sources**
-- [SSEHandler.cs:26-109](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L109)
-- [Router.cs:220-231](file://src/SiliconLife.App/Web/Router.cs#L220-L231)
+- [SSEHandler.cs:26-268](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L268)
+- [ChatController.cs:213-233](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L213-L233)
 
-### UI Components Overview
-The UI framework is a lightweight, declarative builder with a shared ComponentBase and specialized components for common widgets. Each component exposes fluent setters for ID, class, style, and attributes, and renders to an HTML AST.
-
-```mermaid
-classDiagram
-class ComponentBase {
-+string Id
-+string Class
-+CssBuilder Style
-+Dictionary~string,string~ Attributes
-+SetId()
-+SetClass()
-+SetStyle()
-+SetAttr()
-+Render() H
-}
-class AComponent
-class ButtonComponent
-class InputComponent
-class FormComponent
-class TableComponent
-ComponentBase <|-- AComponent
-ComponentBase <|-- ButtonComponent
-ComponentBase <|-- InputComponent
-ComponentBase <|-- FormComponent
-ComponentBase <|-- TableComponent
-```
-
-**Diagram sources**
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [AComponent.cs:19-113](file://src/SiliconLife.App/Web/Component/AComponent.cs#L19-L113)
-- [ButtonComponent.cs:19-135](file://src/SiliconLife.App/Web/Component/ButtonComponent.cs#L19-L135)
-- [InputComponent.cs:19-180](file://src/SiliconLife.App/Web/Component/InputComponent.cs#L19-L180)
-- [FormComponent.cs:19-132](file://src/SiliconLife.App/Web/Component/FormComponent.cs#L19-L132)
-- [TableComponent.cs:19-129](file://src/SiliconLife.App/Web/Component/TableComponent.cs#L19-L129)
-
-**Section sources**
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [AComponent.cs:19-113](file://src/SiliconLife.App/Web/Component/AComponent.cs#L19-L113)
-- [ButtonComponent.cs:19-135](file://src/SiliconLife.App/Web/Component/ButtonComponent.cs#L19-L135)
-- [InputComponent.cs:19-180](file://src/SiliconLife.App/Web/Component/InputComponent.cs#L19-L180)
-- [FormComponent.cs:19-132](file://src/SiliconLife.App/Web/Component/FormComponent.cs#L19-L132)
-- [TableComponent.cs:19-129](file://src/SiliconLife.App/Web/Component/TableComponent.cs#L19-L129)
-
-### Skin System
-- ISkin defines theme contract: code/name, preview info, theme variables, layout rendering, error page rendering, custom styles, and scripts.
-- SkinManager discovers and instantiates skins, resolves active skin from configuration, and enumerates available skins.
+### Skin System for Theming
+- ISkin defines theme variables (CSS variables), layout rendering, error page layout, custom styles, and scripts.
+- SkinManager registers and discovers skins, resolves current skin from configuration, and provides previews.
+- Controllers obtain the active skin to inject theme variables and layout wrappers into rendered pages.
 
 ```mermaid
 classDiagram
 class ISkin {
+<<interface>>
 +string Code
 +string Name
 +SkinPreviewInfo PreviewInfo
 +GetThemeVariables() CssBuilder
-+RenderLayout(content) H
-+RenderErrorPage(message) H
++RenderLayout(content H) string
++RenderErrorPage(message H) string
 +GetCustomStyles() CssBuilder
 +GetScripts() JsSyntax
 }
@@ -365,318 +346,156 @@ class SkinManager {
 +DiscoverSkins(assembly)
 +GetSkin(code) ISkin
 +GetSkin() ISkin
-+GetAvailableSkins() IEnumerable~string~
++GetAvailableSkins() IEnumerable<string>
 +GetSkinName(code) string
 }
-SkinManager --> ISkin : "instantiates"
+class SkinPreviewInfo {
++string Icon
++string Description
++string BackgroundColor
++string SecondaryBgColor
++string CardColor
++string AccentColor
++string TextColor
++string BorderColor
+}
+ISkin <|.. SkinManager : "uses"
 ```
 
 **Diagram sources**
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
-- [ISkin.cs:103-174](file://src/SiliconLife.App/Web/ISkin.cs#L103-L174)
+- [ISkin.cs:54-175](file://src/SiliconLife.App/Web/ISkin.cs#L54-L175)
+- [ISkin.cs:23-48](file://src/SiliconLife.App/Web/ISkin.cs#L23-L48)
 
 **Section sources**
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
-- [ISkin.cs:103-174](file://src/SiliconLife.App/Web/ISkin.cs#L103-L174)
+- [ISkin.cs:54-175](file://src/SiliconLife.App/Web/ISkin.cs#L54-L175)
+- [DashboardController.cs:50-57](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L50-L57)
+- [ChatController.cs:87-90](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L87-L90)
+- [InitController.cs:208-272](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L208-L272)
 
-### RESTful API Surface (Selected Endpoints)
-The Router registers numerous endpoints. Below are representative samples grouped by domain. All endpoints are RESTful where applicable.
+### Authentication Integration and Security Middleware
+- WebSecurity provides IP allowlist/blacklist management and can be integrated as middleware before routing.
+- Controllers can read cookies and headers for session/auth context; the system uses cookies and config-driven identity (UserId) in controllers.
+- Initialization gating ensures unauthenticated users cannot access main UI until setup completes.
 
-- Dashboard
-  - GET /dashboard
-  - GET /api/dashboard/stats
-  - GET /api/dashboard/metrics
-
-- Chat
-  - GET /chat
-  - POST /api/chat/send
-  - POST /api/chat/stop
-  - POST /api/chat/upload
-  - GET /api/chat/stream
-  - GET /api/chat/conversations
-  - GET /api/chat/messages
-  - GET /api/chat/history
-
-- Beings
-  - GET /beings
-  - GET /beings/soul
-  - GET /beings/ai-config
-  - GET /beings/tool-permissions
-  - GET /api/beings/list
-  - GET /api/beings/detail
-  - GET /api/beings/activity
-  - POST /api/beings/soul/save
-  - POST /api/beings/ai-config/save
-  - GET /api/beings/ai-config/models
-
-- Chat History
-  - GET /chat-history
-  - GET /chat-history-detail
-  - GET /group-chat-history-detail
-  - GET /broadcast-history-detail
-  - GET /api/chat-history/conversations
-  - GET /api/chat-history/messages
-
-- Timers
-  - GET /timers
-  - GET /api/timers/list
-  - GET /timer-cycles/{timerId}
-  - GET /api/timer-cycles/list
-  - GET /timer-cycle/{cycleIndex}
-  - GET /api/timer-cycle/messages
-
-- Tasks
-  - GET /tasks
-  - GET /api/tasks/list
-  - GET /task-cycles/{taskId}
-  - GET /api/task-cycles/list
-  - GET /task-cycle/{cycleIndex}
-  - GET /api/task-cycle/messages
-
-- Permissions
-  - GET /permissions
-  - GET /api/permissions/list
-  - POST /api/permissions/save
-
-- Logs
-  - GET /logs
-  - GET /api/logs/list
-  - GET /api/logs/beings
-  - GET /api/logs/levels
-
-- Usage
-  - GET /usage
-  - GET /api/usage/list
-  - GET /api/usage/summary
-  - GET /api/usage/trend
-  - GET /api/usage/export
-
-- Audit
-  - GET /audit
-  - GET /audit/index
-  - GET /api/audit/list
-  - GET /api/audit/summary
-  - GET /api/audit/beings
-
-- Config
-  - GET /config
-  - POST /config/save
-  - GET /config/aioptions
-
-- Memory
-  - GET /memory
-  - GET /api/memory/list
-  - GET /api/memory/detail/{id}
-  - GET /api/memory/stats
-  - GET /api/memory/search
-  - GET /api/memory/beings
-  - GET /api/memory/timeline-html
-  - GET /api/memory/trace/{id}
-
-- Knowledge
-  - GET /knowledge
-  - GET /api/knowledge/graph
-
-- Projects
-  - GET /project
-  - GET /project/{id}/work-notes
-  - GET /project/{id}/tasks
-  - GET /project/{id}/tool-permissions
-  - GET /project/{id}/workflow
-  - GET /api/projects/list
-  - GET /api/projects/list-workflow-templates
-  - POST /api/projects/create
-  - POST /api/projects/{id}/archive
-  - POST /api/projects/{id}/restore
-  - POST /api/projects/{id}/destroy
-  - GET /api/projects/detail
-  - GET /api/projects/workflow-detail
-  - POST /api/projects/assign-role
-  - POST /api/projects/remove-role
-  - POST /api/projects/update
-  - POST /api/projects/assign
-  - POST /api/projects/remove
-  - GET /api/projects/{id}/work-notes/list
-  - GET /api/projects/{id}/work-notes/read
-  - POST /api/projects/{id}/work-notes/create
-  - POST /api/projects/{id}/work-notes/update
-  - POST /api/projects/{id}/work-notes/delete
-  - GET /api/projects/{id}/tasks/list
-  - POST /api/projects/{id}/tasks/create
-  - POST /api/projects/{id}/tasks/update
-  - POST /api/projects/{id}/tasks/delete
-  - POST /api/projects/{id}/tasks/assign
-  - POST /api/projects/{id}/tasks/remove-assignee
-  - POST /api/projects/{id}/tasks/complete
-  - POST /api/projects/{id}/tasks/fail
-  - POST /api/projects/{id}/tasks/cancel
-
-- Executor
-  - GET /executor
-
-- Code Browser
-  - GET /code
-  - GET /api/code/hover
-  - POST /api/code/hover
-  - POST /api/code/register
-  - POST /api/code/update
-  - POST /api/code/unregister
-
-- Help
-  - GET /help
-  - GET /help/index
-  - GET /help/{topic}
-  - GET /api/help/search
-
-- Init
-  - GET /init
-  - POST /init
-  - GET /init/browse
-  - GET /init/ai-config-metadata
-
-- System
-  - POST /api/system/shutdown
-
-- Tool Permissions
-  - GET /api/beings/tool-permissions
-  - PUT /api/beings/tool-permissions
-  - GET /api/beings/tool-permissions/templates
-  - POST /api/beings/tool-permissions/apply-template
-  - GET /api/projects/{id}/tool-permissions
-  - PUT /api/projects/{id}/tool-permissions
-
-Notes:
-- All endpoints are registered with Router.RegisterController.
-- Many endpoints accept POST for mutations and GET for queries.
-- Some endpoints support dynamic path segments (e.g., {id}, {timerId}, {taskId}).
+Integration points:
+- Before routing, check IsAllowed(ip) and enforce redirects or 403 if needed.
+- Use SetCookie/GetCookie for tokens or session identifiers.
+- Respect first-run initialization state via Router.SetInitialized and NotifyInitialized.
 
 **Section sources**
-- [Router.cs:32-170](file://src/SiliconLife.App/Web/Router.cs#L32-L170)
+- [WebSecurity.cs:36-165](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L165)
+- [Controller.cs:111-150](file://src/SiliconLife.App/Web/Controller.cs#L111-L150)
+- [Router.cs:196-207](file://src/SiliconLife.App/Web/Router.cs#L196-L207)
 
-### Component Interaction Patterns
-- Behavior: Declarative JS orchestration with optional validation, then-action, success/error callbacks, and custom steps. Built into a single JS statement string.
-- Example patterns:
-  - Validation then action with success callback
-  - Raw JS click handlers
-  - Form submission with prevent-default behavior
-
-```mermaid
-flowchart TD
-Start(["Behavior.Build()"]) --> HasValidation{"Has validation?"}
-HasValidation --> |Yes| IfBlock["If(validation) { action; onSuccess } else onError"]
-HasValidation --> |No| Direct["action; onSuccess"]
-IfBlock --> Steps["Append custom steps"]
-Direct --> Steps
-Steps --> Join["Join statements with '; '"]
-Join --> End(["JS string"])
-```
-
-**Diagram sources**
-- [Behavior.cs:84-125](file://src/SiliconLife.App/Web/Component/Behavior.cs#L84-L125)
+### Concrete Examples: Controllers, Endpoints, ViewModels, and Composition
+- DashboardController:
+  - Pages: /dashboard, /dashboard/index
+  - APIs: /api/dashboard/stats, /api/dashboard/metrics
+  - Uses SkinManager and ChatSystem to build data for DashboardViewModel and renders via DashboardView.
+- ChatController:
+  - Pages: /chat, /chat/index
+  - SSE: /api/chat/stream
+  - APIs: /api/chat/conversations, /api/chat/messages, /api/chat/history, /api/chat/send (POST), /api/chat/stop (POST), /api/chat/upload (POST)
+  - Populates ChatViewModel with sessions, members, tool display names, and activity status names.
+- InitController:
+  - Handles first-run setup: /init (GET/POST), /init/browse, /init/ai-config-metadata
+  - Builds dynamic forms using components, selects skins, and persists configuration.
 
 **Section sources**
-- [Behavior.cs:19-126](file://src/SiliconLife.App/Web/Component/Behavior.cs#L19-L126)
-
-### Authentication and Session Management
-- Cookies: Controller.SetCookie and Controller.GetCookie provide HTTP-only cookies with expiration.
-- Client IP: Controller.GetClientIp reads X-Forwarded-For or RemoteEndPoint.
-- Security controls: WebSecurity supports allow/deny lists and IP filtering; can be loaded from configuration.
-
-Operational guidance:
-- Use SetCookie with HttpOnly to store session identifiers.
-- Validate client IP via GetClientIp for request tracing.
-- Enable WebSecurity and configure allow/deny lists for network-level protection.
-
-**Section sources**
-- [Controller.cs:111-125](file://src/SiliconLife.App/Web/Controller.cs#L111-L125)
-- [Controller.cs:142-150](file://src/SiliconLife.App/Web/Controller.cs#L142-L150)
-- [WebSecurity.cs:36-164](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L164)
-
-### Responsive Design, Accessibility, and Cross-Browser Compatibility
-- Responsive design: Use CssBuilder and component classes to apply responsive utilities. Prefer semantic HTML and Bootstrap-like classes where applicable.
-- Accessibility: Ensure components expose aria-* attributes via Attributes and provide labels for inputs. Buttons and links should be keyboard focusable.
-- Cross-browser compatibility: Serve modern CSS/JS; test with latest browsers. Use polyfills if legacy browser support is required.
-
-[No sources needed since this section provides general guidance]
+- [DashboardController.cs:33-93](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L93)
+- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
+- [InitController.cs:39-65](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L65)
+- [DashboardViewModel.cs:16-26](file://src/SiliconLife.App/Web/Models/DashboardViewModel.cs#L16-L26)
+- [ChatViewModel.cs:16-56](file://src/SiliconLife.App/Web/Models/ChatViewModel.cs#L16-L56)
 
 ## Dependency Analysis
-- Router depends on Controller subclasses and SSEHandler.
-- WebHost depends on Router.
-- Controllers depend on Controller base for response helpers.
-- UI components depend on ComponentBase and H for rendering.
-- SkinManager depends on ISkin implementations and configuration.
+High-level dependencies between core web components:
 
 ```mermaid
 graph LR
 WH["WebHost"] --> RT["Router"]
-RT --> CTRL["Controller"]
-RT --> SSE["SSEHandler"]
-CTRL --> RESP["Response Helpers"]
-CMP["ComponentBase"] --> UI["UI Components"]
-SKM["SkinManager"] --> IS["ISkin"]
+RT --> CTRL["Controller (base)"]
+CTRL --> VIEWS["Views/Models"]
+CTRL --> SSE["SSEHandler"]
+CTRL --> SKIN["ISkin/SkinManager"]
+CTRL --> BLD["H/CssBuilder/JsBuilder"]
+RT -. optional .-> SEC["WebSecurity"]
 ```
 
 **Diagram sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-- [Router.cs:23-170](file://src/SiliconLife.App/Web/Router.cs#L23-L170)
+- [WebHost.cs:39-151](file://src/SiliconLife.App/Web/WebHost.cs#L39-L151)
+- [Router.cs:238-315](file://src/SiliconLife.App/Web/Router.cs#L238-L315)
 - [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [ISkin.cs:103-174](file://src/SiliconLife.App/Web/ISkin.cs#L103-L174)
+- [SSEHandler.cs:26-268](file://src/SiliconLife.App/Web/SSEHandler.cs#L26-L268)
+- [ISkin.cs:54-175](file://src/SiliconLife.App/Web/ISkin.cs#L54-L175)
+- [H.cs:8-283](file://src/SiliconLife.App/Web/H.cs#L8-L283)
+- [CssBuilder.cs:19-192](file://src/SiliconLife.App/Web/CssBuilder.cs#L19-L192)
+- [JsBuilder.cs:26-527](file://src/SiliconLife.App/Web/JsBuilder.cs#L26-L527)
+- [WebSecurity.cs:36-165](file://src/SiliconLife.App/Web/WebSecurity.cs#L36-L165)
 
 **Section sources**
-- [WebHost.cs:39-144](file://src/SiliconLife.App/Web/WebHost.cs#L39-L144)
-- [Router.cs:23-170](file://src/SiliconLife.App/Web/Router.cs#L23-L170)
+- [Router.cs:23-175](file://src/SiliconLife.App/Web/Router.cs#L23-L175)
 - [Controller.cs:20-151](file://src/SiliconLife.App/Web/Controller.cs#L20-L151)
-- [ComponentBase.cs:19-137](file://src/SiliconLife.App/Web/Component/ComponentBase.cs#L19-L137)
-- [ISkin.cs:103-174](file://src/SiliconLife.App/Web/ISkin.cs#L103-L174)
 
 ## Performance Considerations
-- SSE heartbeats: Periodic heartbeat reduces stale connections; tune interval based on traffic.
-- Router matching: Keep route patterns concise; avoid excessive wildcards.
-- Controller response sizes: Prefer streaming JSON for large datasets; set appropriate cache-control headers.
-- UI rendering: Minimize DOM nodes; leverage component composition to reduce overhead.
+- Connection handling: WebHost processes requests asynchronously and offloads handling to tasks; ensure adequate thread pool sizing for high concurrency.
+- SSE efficiency: Heartbeat interval is set to 15 seconds; tune based on network conditions and client expectations.
+- JSON serialization: Using compact camelCase serialization reduces payload size; consider enabling compression at the server level if needed.
+- Static assets: Router recognizes static extensions; serve these directly without controller overhead.
+- View rendering: Prefer building minimal DOM trees with H DSL; avoid excessive nested structures.
+- Memory usage: Reuse large objects where possible; avoid holding large payloads in memory during streaming.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
-- 404 Not Found: Verify route registration and path casing; ensure static file extensions are whitelisted.
-- 500 Internal Server Error: Check logs emitted by WebHost and Router; inspect controller exception handling.
-- SSE disconnections: Confirm heartbeat timer runs; ensure clients handle reconnection logic.
-- Initialization redirect loops: Ensure initialization completes; confirm Router.SetInitialized(true) after setup.
+Common issues and resolutions:
+- Port binding failures: Ensure the process has permission to bind to the chosen port or run with elevated privileges.
+- First-run redirection loops: Verify Router initialization state and that /init POST succeeds and calls NotifyInitialized.
+- SSE not receiving events: Confirm router’s shared SSE handler is set and that userId/channelId are correctly passed.
+- 404 errors: Check route registration and method/path matching; ensure parameterized segments match expected values.
+- Security blocks: If WebSecurity is enabled, verify IP allowlist/blacklist settings.
 
 **Section sources**
-- [Router.cs:339-357](file://src/SiliconLife.App/Web/Router.cs#L339-L357)
-- [WebHost.cs:122-144](file://src/SiliconLife.App/Web/WebHost.cs#L122-L144)
-- [SSEHandler.cs:42-67](file://src/SiliconLife.App/Web/SSEHandler.cs#L42-L67)
+- [WebHost.cs:49-65](file://src/SiliconLife.App/Web/WebHost.cs#L49-L65)
+- [Router.cs:248-275](file://src/SiliconLife.App/Web/Router.cs#L248-L275)
+- [Router.cs:225-236](file://src/SiliconLife.App/Web/Router.cs#L225-L236)
+- [WebSecurity.cs:98-113](file://src/SiliconLife.App/Web/WebSecurity.cs#L98-L113)
 
 ## Conclusion
-The Web Interface system provides a compact, extensible foundation for management and monitoring. Its controller-driven architecture, robust routing, SSE real-time updates, and modular UI components enable rapid development of interactive dashboards. The skin system offers flexible theming, while WebSecurity and controller helpers support secure deployment. Following the guidance herein will help maintain performance, accessibility, and reliability.
+The web interface system provides a cohesive, extensible platform for serving both HTML pages and JSON APIs, with strong support for real-time updates via SSE and flexible theming through skins. The MVC-like structure keeps controllers focused on orchestration while views and models encapsulate presentation concerns. Security middleware and robust routing enable controlled access and clear separation of concerns. With careful tuning of SSE and resource handling, the system scales well for interactive dashboards and chat interfaces.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
 ## Appendices
 
-### UI Components Reference
-- Accordion: Not present in the referenced files.
-- Button: ButtonComponent with fluent setters and click behaviors.
-- Calendar: Not present in the referenced files.
-- Chart: Not present in the referenced files.
-- Form: FormComponent with children and submit behavior.
-- Input: InputComponent with type, name, placeholder, value, and events.
-- Modal: Not present in the referenced files.
-- Table: TableComponent with headers, rows, bordered, and striped modes.
-- Tabs: Not present in the referenced files.
-- Tree: Not present in the referenced files.
+### API Endpoints Summary (Selected)
+- Dashboard
+  - GET /dashboard, /dashboard/index
+  - GET /api/dashboard/stats, /api/dashboard/metrics
+- Chat
+  - GET /chat, /chat/index
+  - GET /api/chat/stream?channelId={guid}
+  - GET /api/chat/conversations
+  - GET /api/chat/messages?beingId={guid}
+  - GET /api/chat/history?sessionId={guid}
+  - POST /api/chat/send (JSON body)
+  - POST /api/chat/stop (JSON body)
+  - POST /api/chat/upload (multipart/form-data or JSON)
+- Initialization
+  - GET /init, POST /init
+  - GET /init/browse
+  - GET /init/ai-config-metadata?clientType={type}&values={json}
 
 **Section sources**
-- [ButtonComponent.cs:19-135](file://src/SiliconLife.App/Web/Component/ButtonComponent.cs#L19-L135)
-- [FormComponent.cs:19-132](file://src/SiliconLife.App/Web/Component/FormComponent.cs#L19-L132)
-- [InputComponent.cs:19-180](file://src/SiliconLife.App/Web/Component/InputComponent.cs#L19-L180)
-- [TableComponent.cs:19-129](file://src/SiliconLife.App/Web/Component/TableComponent.cs#L19-L129)
+- [Router.cs:32-175](file://src/SiliconLife.App/Web/Router.cs#L32-L175)
+- [DashboardController.cs:33-93](file://src/SiliconLife.App/Web/Controllers/DashboardController.cs#L33-L93)
+- [ChatController.cs:44-85](file://src/SiliconLife.App/Web/Controllers/ChatController.cs#L44-L85)
+- [InitController.cs:39-65](file://src/SiliconLife.App/Web/Controllers/InitController.cs#L39-L65)
 
-### Theme Options
-- Admin, Chat, Creative, Dev, HighContrast, Light, Minimal: Defined by ISkin implementations and managed by SkinManager. Themes are resolved from configuration and applied via GetThemeVariables and RenderLayout.
+### Responsive Design Patterns and Cross-Browser Compatibility
+- Use viewport meta tag and fluid layouts in views.
+- Leverage CSS variables from skins for consistent theming across browsers.
+- Avoid vendor-specific features; prefer standard CSS/JS constructs.
+- Test SSE behavior across browsers; handle reconnection and fallback gracefully.
 
-**Section sources**
-- [ISkin.cs:54-98](file://src/SiliconLife.App/Web/ISkin.cs#L54-L98)
-- [ISkin.cs:103-174](file://src/SiliconLife.App/Web/ISkin.cs#L103-L174)
+[No sources needed since this section provides general guidance]
